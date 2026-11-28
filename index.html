@@ -1,67 +1,2345 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Templete</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/normalize.css">
-    <link rel="stylesheet" href="css/all.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8">
+  <!-- جعل الصفحة متجاوبة مع كل الشاشات (موبايل / تابلت / كمبيوتر) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مدارس الكمال | نظام الإدارة المدرسية</title>
+
+  <!-- خط Cairo من Google Fonts، ومعاه بدائل محلية لو مفيش إنترنت -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+  /* ============================================================
+     1) المتغيرات العامة للألوان والظلال والأحجام
+     الغرض: نظام تصميم موحد وسهل التعديل من مكان واحد،
+     متناسق مع ألوان شعار مدارس الكمال (الأزرق الكحلي والأخضر المائي والذهبي).
+  ============================================================ */
+  :root{
+    --navy:#0b1f33;          /* لون القائمة الجانبية الداكن (رسمي) */
+    --navy-2:#12314f;        /* تدرج ثاني للقائمة */
+    --teal:#0f9b8e;          /* اللون الأساسي للتفاعل */
+    --teal-dark:#0b7d73;     /* نسخة أغمق عند الوقوف بالماوس */
+    --gold:#d7a83a;          /* لون مميز للشعار واللمسات */
+    --bg:#f3f6fa;            /* خلفية الصفحة */
+    --card:#ffffff;          /* خلفية البطاقات */
+    --ink:#10243a;           /* لون النص الأساسي */
+    --muted:#6b7d91;         /* لون النص الثانوي */
+    --line:#e3e9f0;          /* لون الحدود */
+    --ok:#1f9d55;            /* حاضر / مدفوع */
+    --warn:#d68910;          /* متأخر / مدفوع جزئياً */
+    --bad:#d64545;           /* غايب / غير مدفوع */
+    --off:#8a97a6;           /* عطلة / معفى */
+    --shadow:0 12px 30px rgba(11,31,51,.08);
+    --radius:16px;
+  }
+
+  /* ============================================================
+     2) تهيئة عامة (Reset) وخطوط الصفحة
+  ============================================================ */
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Cairo','Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer;border:0;background:none;color:inherit}
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3,h4{line-height:1.35}
+  small{font-size:.8rem}
+
+  /* ============================================================
+     3) الهيكل العام: قائمة جانبية + مساحة المحتوى
+  ============================================================ */
+  .app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+
+  .sidebar{
+    background:linear-gradient(180deg,var(--navy),#081726);
+    color:#dce8f5;
+    padding:24px 16px;
+    height:100vh;
+    position:sticky;
+    top:0;
+    overflow-y:auto;
+    box-shadow:6px 0 26px rgba(8,23,38,.18);
+  }
+  .brand{display:flex;align-items:center;gap:12px;padding:6px 8px 22px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:14px}
+  /* تنسيق شعار مدرسة الكمال في القائمة الجانبية */
+  .brand-logo{
+    width:54px;height:54px;border-radius:14px;object-fit:contain;
+    background:#fff;padding:3px;flex-shrink:0;
+    box-shadow:0 8px 18px rgba(0,0,0,.28);
+  }
+  .brand b{display:block;font-size:1.05rem;color:#fff}
+  .brand span{font-size:.74rem;color:#9fb4c9;display:block}
+  .nav-title{font-size:.72rem;color:#8ea5bb;margin:14px 12px 8px;letter-spacing:.4px}
+  .nav-btn{
+    width:100%;display:flex;align-items:center;gap:11px;
+    padding:12px 14px;border-radius:12px;color:#cbdaea;
+    text-align:right;transition:.22s ease;margin-bottom:6px;
+  }
+  .nav-btn .ico{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:.95rem}
+  .nav-btn:hover{background:rgba(255,255,255,.09);color:#fff;transform:translateX(-3px)}
+  .nav-btn.active{background:rgba(15,155,142,.2);color:#fff;box-shadow:inset -4px 0 var(--teal)}
+  .side-note{
+    margin-top:24px;padding:14px;border-radius:14px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);
+    font-size:.77rem;line-height:1.8;color:#bdd0e2;
+  }
+  .side-note b{color:var(--gold)}
+
+  /* ============================================================
+     4) الشريط العلوي + شريط التاريخ
+  ============================================================ */
+  .main{min-width:0}
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:14px 30px;background:rgba(255,255,255,.92);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  }
+  .crumb{font-size:.82rem;color:var(--muted)}
+  .crumb b{color:var(--ink)}
+  .topbar-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .admin-badge{
+    display:flex;align-items:center;gap:8px;font-size:.78rem;
+    background:#eef8f6;color:var(--teal-dark);border:1px solid #cdece7;
+    padding:7px 12px;border-radius:99px;font-weight:700;
+  }
+  .admin-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(15,155,142,.15)}
+  .date-strip{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding:12px 30px 0;font-size:.8rem;color:var(--muted);
+  }
+  .view{padding:18px 30px 44px}
+
+  /* ============================================================
+     5) البطاقات والعناوين والأزرار والشارات
+  ============================================================ */
+  .card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;
+  }
+  .page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+  .page-head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .eyebrow{font-size:.74rem;color:var(--teal-dark);font-weight:800;letter-spacing:.5px}
+  .page-head h1{font-size:1.52rem;margin:4px 0 4px}
+  .page-head p{color:var(--muted);font-size:.86rem}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    padding:10px 16px;border-radius:11px;font-weight:700;font-size:.84rem;
+    transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+    white-space:nowrap;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn.primary{background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:#fff;box-shadow:0 8px 18px rgba(15,155,142,.28)}
+  .btn.navy{background:linear-gradient(135deg,var(--navy-2),var(--navy));color:#fff;box-shadow:0 8px 18px rgba(11,31,51,.2)}
+  .btn.teal{background:var(--teal-dark);color:#fff}
+  .btn.ghost{background:#f4f7fa;color:var(--ink);border:1px solid var(--line)}
+  .btn.line{background:transparent;color:var(--teal-dark);border:1px dashed #9ed8d1}
+  .btn.warn{background:#fff4e2;color:#a86807;border:1px solid #f4d8a8}
+  .btn.danger{background:#fdeeee;color:var(--bad);border:1px solid #f6d2d2}
+  .btn.sm{padding:6px 11px;font-size:.76rem;border-radius:9px}
+  .btn.full{width:100%;margin-top:14px}
+  .icon-btn{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#f4f7fa;transition:.18s}
+  .icon-btn:hover{background:#e8eef5}
+  .icon-btn.danger{color:var(--bad)}
+  .badge{display:inline-block;padding:4px 10px;border-radius:99px;font-size:.74rem;font-weight:700;white-space:nowrap}
+  .badge.ok{background:#e7f7ee;color:var(--ok)}
+  .badge.warn{background:#fff3df;color:var(--warn)}
+  .badge.bad{background:#fdeaea;color:var(--bad)}
+  .badge.off{background:#eef1f5;color:var(--off)}
+  .badge.soft{background:#eef8f6;color:var(--teal-dark)}
+  .nid{display:block;font-size:.74rem;color:var(--muted);margin-top:2px;letter-spacing:.2px}
+
+  /* ============================================================
+     6) بطاقات الإحصائيات والبحث السريع في الصفحة الرئيسية
+  ============================================================ */
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+  .stat{display:flex;align-items:center;gap:14px}
+  .stat .num{font-size:1.6rem;font-weight:800;color:var(--navy)}
+  .stat .lbl{font-size:.8rem;color:var(--muted)}
+  .stat-ico{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:1.3rem;background:#eef8f6;color:var(--teal-dark);flex:none}
+  .two-col{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-bottom:16px}
+  .mini-list{display:grid;gap:10px;margin-top:14px}
+  .mini-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:11px;font-size:.84rem;text-align:right}
+  .mini-row span{color:var(--muted)}
+  .hint{color:var(--muted);font-size:.88rem;text-align:center;padding:34px}
+  .global-search-results{margin-top:12px;display:grid;gap:8px;max-height:260px;overflow-y:auto}
+
+  /* ============================================================
+     7) كروت المراحل الدراسية والأقسام
+  ============================================================ */
+  .grade-card{margin-bottom:16px}
+  .grade-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+  .grade-head h3{font-size:1.05rem}
+  .grade-head p{font-size:.78rem;color:var(--muted)}
+  .section-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  .section-chip{
+    display:flex;flex-direction:column;gap:3px;align-items:flex-start;
+    padding:12px;border:1px solid var(--line);border-radius:12px;
+    background:#fbfdff;text-align:right;transition:.2s ease;
+  }
+  .section-chip span{font-weight:700;font-size:.86rem}
+  .section-chip small{color:var(--muted)}
+  .section-chip:hover{border-color:#9ed8d1;transform:translateY(-3px);box-shadow:0 8px 16px rgba(15,155,142,.12)}
+  .section-chip.selected{background:linear-gradient(135deg,#eef8f6,#fff);border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+
+  /* ============================================================
+     8) لوحة الطلاب + الجداول + الفلاتر
+  ============================================================ */
+  .panel{margin-top:6px}
+  .panel-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .panel-head h2{font-size:1.2rem}
+  .panel-head p{font-size:.8rem;color:var(--muted)}
+  .panel-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .search,.select-input{padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:.82rem;outline:none;background:#fff}
+  .search{min-width:210px}
+  .search:focus,.select-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,155,142,.12)}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:780px}
+  th,td{padding:12px 10px;text-align:right;border-bottom:1px solid var(--line);font-size:.82rem;vertical-align:middle}
+  th{font-size:.75rem;color:var(--muted);font-weight:700;background:#f8fafc}
+  tbody tr{transition:background .15s}
+  tbody tr:hover{background:#f8fcff}
+  .row-no{color:var(--muted);font-weight:700}
+  .row-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  .empty{text-align:center;color:var(--muted);padding:26px}
+
+  /* ============================================================
+     9) المعلمون والمدربون
+  ============================================================ */
+  .teacher-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
+  .option-card{
+    display:flex;align-items:center;gap:14px;padding:18px;text-align:right;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);transition:.2s ease;
+  }
+  .option-card:hover{transform:translateY(-3px)}
+  .option-card.active{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal),var(--shadow)}
+  .option-ico{width:52px;height:52px;border-radius:14px;background:#eef8f6;color:var(--teal-dark);display:grid;place-items:center;font-size:1.4rem;flex:none}
+  .option-card b{display:block;font-size:1rem}
+  .option-card span{font-size:.78rem;color:var(--muted)}
+  .teacher-grid-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .teacher-top{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+  .avatar{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--navy-2),var(--teal));color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+  .teacher-top>div:nth-child(2){flex:1;min-width:0}
+  .teacher-card-actions{display:flex;gap:6px}
+  .teacher-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .teacher-meta div{background:#f8fafc;border-radius:10px;padding:9px 10px}
+  .teacher-meta span{display:block;font-size:.72rem;color:var(--muted)}
+  .teacher-meta b{font-size:.82rem}
+  .schedule{grid-column:1/-1;background:#eef8f6!important;color:var(--teal-dark)}
+
+  /* ============================================================
+     10) النوافذ المنبثقة (Dialog) والتبويبات والفورمات والمصروفات
+  ============================================================ */
+  dialog{
+    border:0;border-radius:20px;padding:0;width:min(980px,95vw);
+    max-height:92vh;background:var(--card);color:var(--ink);
+    box-shadow:0 30px 80px rgba(6,18,30,.35);
+    margin:auto;
+  }
+  dialog::backdrop{background:rgba(6,18,30,.58);backdrop-filter:blur(3px)}
+  .dlg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .dlg-head h2{font-size:1.14rem}
+  .dlg-head p{font-size:.78rem;color:var(--muted)}
+  .dlg-head-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .dlg-body{padding:20px 24px;overflow:auto;max-height:calc(92vh - 90px)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{padding:8px 14px;border-radius:10px;background:#f4f7fa;font-size:.8rem;font-weight:700;color:var(--muted);transition:.15s}
+  .tab:hover{background:#e9eff5;color:var(--ink)}
+  .tab.active{background:var(--teal-dark);color:#fff}
+  .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:.78rem;font-weight:700;color:#3d556d}
+  .field input,.field select,.field textarea{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+    outline:none;background:#fff;font-size:.84rem;
+  }
+  .field textarea{min-height:90px;resize:vertical}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,155,142,.12)}
+  .form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .panel-box{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+  .info-line{font-size:.78rem;color:var(--muted);margin-bottom:12px;line-height:1.8}
+  .attend-row{display:grid;grid-template-columns:1fr 1fr auto auto auto;gap:10px;align-items:end}
+  .status-view{margin-top:12px;padding:12px;border-radius:12px;background:#eef8f6;font-size:.86rem;display:flex;gap:8px;align-items:center}
+  .note-item{padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;font-size:.83rem;background:#fff}
+  .note-item .meta{font-size:.74rem;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .note-item-actions{display:flex;gap:6px;align-items:center}
+  .section-subhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 10px;flex-wrap:wrap}
+  .score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .saved-scores{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .pill{background:#eef8f6;color:var(--teal-dark);padding:5px 11px;border-radius:99px;font-size:.76rem;font-weight:700}
+  .pill.warn{background:#fff3df;color:var(--warn)}
+  .pill.bad{background:#fdeaea;color:var(--bad)}
+  .student-title{display:flex;align-items:center;gap:12px}
+  .student-title .avatar{background:linear-gradient(135deg,var(--gold),var(--teal-dark))}
+
+  /* ============================================================
+     11) رسالة التنبيه الصغيرة (Toast)
+  ============================================================ */
+  .toast{
+    position:fixed;bottom:26px;left:26px;z-index:200;
+    background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;
+    font-size:.84rem;box-shadow:0 14px 30px rgba(11,31,51,.3);
+    opacity:0;transform:translateY(14px);pointer-events:none;transition:.25s ease;
+  }
+  .toast.show{opacity:1;transform:none}
+
+  /* ============================================================
+     12) منطقة الطباعة الرسمية (مخفية على الشاشة وتظهر فقط عند الطباعة)
+  ============================================================ */
+  #printArea{display:none}
+  .print-doc{
+    font-family:'Cairo','Tajawal',sans-serif;
+    color:#111;
+    padding:12px 18px;
+    direction:rtl;
+  }
+  .print-header{
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    border-bottom:3px solid #0b1f33;padding-bottom:12px;margin-bottom:16px;
+  }
+  .print-brand{display:flex;align-items:center;gap:14px}
+  .print-brand img{width:76px;height:76px;object-fit:contain;border-radius:12px;border:1px solid #d5dfe9;padding:3px;background:#fff}
+  .print-brand h1{font-size:1.3rem;color:#0b1f33;margin-bottom:2px}
+  .print-brand p{font-size:.82rem;color:#4a5d73}
+  .print-meta{text-align:left;font-size:.78rem;color:#4a5d73;line-height:1.7}
+  .print-title{
+    background:#f3f6fa;border-right:4px solid #0f9b8e;
+    padding:10px 14px;border-radius:8px;margin-bottom:14px;
+  }
+  .print-title h2{font-size:1.08rem;color:#0b1f33}
+  .print-title p{font-size:.8rem;color:#4a5d73;margin-top:2px}
+  .print-table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:.8rem}
+  .print-table th,.print-table td{border:1px solid #cfd9e3;padding:7px 9px;text-align:right}
+  .print-table th{background:#eef3f8;color:#0b1f33;font-weight:700}
+  .print-summary{display:flex;gap:16px;flex-wrap:wrap;padding:10px 12px;background:#f8fafc;border:1px solid #d5dfe9;border-radius:8px;margin-bottom:18px;font-size:.82rem}
+  .print-footer{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+    margin-top:26px;padding-top:14px;border-top:1px dashed #b9c6d4;
+    text-align:center;font-size:.8rem;color:#33485f;
+  }
+  .print-footer div{padding-top:28px}
+  .print-student-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;font-size:.82rem}
+  .print-box{border:1px solid #d5dfe9;border-radius:8px;padding:10px}
+
+  @media print{
+    body{background:#fff!important}
+    .app,dialog,.toast{display:none!important}
+    #printArea{display:block!important}
+    @page{size:A4 portrait;margin:12mm}
+  }
+
+  /* ============================================================
+     13) الأنيميشن (حركة خفيفة تعطي شكل رسمي حي)
+  ============================================================ */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes softPulse{0%,100%{box-shadow:0 0 0 0 rgba(15,155,142,.25)}50%{box-shadow:0 0 0 7px rgba(15,155,142,0)}}
+  .view>*{animation:fadeUp .35s ease both}
+  .admin-badge .dot{animation:softPulse 2.4s infinite}
+  dialog[open]{animation:fadeUp .22s ease both}
+
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* ============================================================
+     14) التجاوب مع الشاشات الصغيرة
+  ============================================================ */
+  @media(max-width:1100px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .teacher-grid-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .section-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media(max-width:860px){
+    .app{grid-template-columns:1fr}
+    .sidebar{position:relative;height:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+    .brand{width:100%;padding-bottom:10px}
+    .nav-title,.side-note{display:none}
+    .nav-btn{width:auto;margin:0}
+    .two-col{grid-template-columns:1fr}
+    .topbar,.date-strip,.view{padding-left:16px;padding-right:16px}
+  }
+  @media(max-width:620px){
+    .stats,.teacher-grid-list,.teacher-options,.form-grid,.score-grid{grid-template-columns:1fr}
+    .section-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .attend-row{grid-template-columns:1fr}
+    .page-head h1{font-size:1.25rem}
+  }
+  </style>
 </head>
+
 <body>
+<!-- ============================================================
+     الهيكل الثابت للصفحة:
+     القائمة الجانبية ثابتة على اليمين، والمحتوى المتغير بيتبني داخل #view
+============================================================ -->
+<div class="app">
 
-    <header class="header">
+  <!-- القائمة الجانبية: شعار مدارس الكمال + روابط الإدارة -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="brand-logo" src="logo.jpg" alt="شعار مدارس الكمال" onerror="this.onerror=null;this.src=LOGO_DATA_URI;">
+      <div>
+        <b>مدارس الكمال</b>
+        <span>ترند لينك الصناعية • الإدارة</span>
+      </div>
+    </div>
 
-        <div class="container">
+    <div class="nav-title">لوحة الإدارة</div>
+    <button class="nav-btn active" data-nav="dashboard"><span class="ico">▦</span> لوحة التحكم</button>
+    <button class="nav-btn" data-nav="grades"><span class="ico">▤</span> المراحل والأقسام</button>
+    <button class="nav-btn" data-nav="fees"><span class="ico">💳</span> المصروفات الشهرية</button>
+    <button class="nav-btn" data-nav="teachers"><span class="ico">♙</span> المدربون والمعلمون</button>
 
-            <a href="#" class="logo">Osama</a>
+    <div class="side-note">
+      <b>صلاحيات الإدارة الكاملة:</b> إضافة وتعديل وحذف وإلغاء للأقسام والطلاب والمعلمين، متابعة الحضور والسلوك والدرجات والمصروفات الشهرية، وطباعة كل القوائم رسمياً بشعار المدرسة.
+    </div>
+  </aside>
 
-            <ul class="main-nav">
-
-                <li><a href="#article">Article</a></li>
-                <li><a href="#gallery">Gallery</a></li>
-                <li><a href="#features">Features</a></li>
-                <li>
-                    
-                    <a href="#other-links" id="other">Other Links</a>
-                    
-
-                    <div class="mega-menu" id="menu-toggle">
-
-                        <div class="imag">
-
-                            <img src="images/megamenu.png" alt="Megamenu Image">
-
-                        </div>
-
-                        <ul class="links">
-
-                            <li><a href="#testimonials"><i class="far fa-comments fa-fw"></i> Testimonials</a></li>
-                            <li><a href="#team"><i class="far fa-user fa-fw"></i> Team Members</a></li>
-                            <li><a href="#services"><i class="far fa-building fa-fw"></i> Services</a></li>
-                            <li><a href="#our-skills"><i class="far fa-check-circle fa-fw"></i> Our Skills</a></li>
-                            <li><a href="#work-steps"><i class="far fa-clipboard fa-fw"></i> How It Works</a></li>
-                            
-                        </ul>
-
-                        <ul class="links">
-
-                            <li><a href="#events"><i class="far fa-calendar-alt fa-fw"></i> Events</a></li>
-                            <li><a href="#pricing"><i class="fas fa-server fa-fw"></i> Pricing Plans</a></li>
-                            <li><a href="#video"><i class="far fa-play-circle fa-fw"></i> Top Videos</a></li>
-                            <li><a href="#stats"><i class="far fa-chart-bar fa-fw"></i> Stats</a></li>
-                            <li><a href="#discount"><i class="fas fa-percent fa-fw"></i> Request A Discount</a></li>
-
-                        </ul>
-                    </div>
-                </li>
-            </ul>
-        </div>
+  <!-- المساحة الرئيسية -->
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">مدارس الكمال / <b id="crumbText">لوحة التحكم</b></div>
+      <div class="topbar-actions">
+        <div class="admin-badge"><span class="dot"></span> الإدارة العامة - تحكم كامل</div>
+        <button class="btn ghost sm" data-act="nav" data-nav="fees">💳 المصروفات (<span id="topFeeVal">1500</span> ج.م)</button>
+        <button class="btn primary" data-act="open-add">+ إضافة جديدة</button>
+      </div>
     </header>
 
-    <script src="js/script.js"></script>
+    <div class="date-strip">
+      <div>📅 اليوم: <b id="todayText"></b> &nbsp;•&nbsp; بداية الدراسة: 2025-09-01</div>
+      <div>🏫 <b>مدارس الكمال ترند لينك الصناعية</b></div>
+    </div>
+
+    <!-- هنا يتحقن كل محتوى الصفحات (لوحة تحكم / مراحل / مصروفات / معلمون) -->
+    <section id="view" class="view"></section>
+  </main>
+</div>
+
+<!-- ============================================================
+     نافذة الإضافة: فيها 3 فورمات (قسم / طالب / معلم) + زر إلغاء لكل فورم
+============================================================ -->
+<dialog id="addDialog">
+  <div class="dlg-head">
+    <div><h2>إضافة عنصر جديد</h2><p>الإدارة تقدر تضيف أي قسم أو طالب أو معلم وتلغي في أي وقت</p></div>
+    <button class="icon-btn" data-act="close-dialog" title="إغلاق">✕</button>
+  </div>
+  <div class="dlg-body">
+    <div class="tabs">
+      <button class="tab active" data-act="add-tab" data-tab="section">قسم جديد</button>
+      <button class="tab" data-act="add-tab" data-tab="student">طالب جديد</button>
+      <button class="tab" data-act="add-tab" data-tab="teacher">معلم / مدرب جديد</button>
+    </div>
+
+    <!-- فورم إضافة قسم -->
+    <form id="sectionForm">
+      <div class="form-grid">
+        <div class="field"><label>الصف الدراسي</label><select id="newSectionGrade" required></select></div>
+        <div class="field"><label>اسم القسم (مثلاً: جرافيك)</label><input id="newSectionName" placeholder="اكتب اسم القسم" required></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn ghost" type="button" data-act="close-dialog">إلغاء</button>
+        <button class="btn primary" type="submit">إضافة القسم</button>
+      </div>
+    </form>
+
+    <!-- فورم إضافة طالب -->
+    <form id="studentForm" hidden>
+      <div class="form-grid">
+        <div class="field"><label>القسم</label><select id="newStudentSection" required></select></div>
+        <div class="field"><label>اسم الطالب</label><input id="newStudentName" placeholder="الاسم الكامل" required></div>
+        <div class="field"><label>الرقم القومي (يظهر تحت الاسم كـ ID)</label><input id="newStudentNid" inputmode="numeric" maxlength="14" placeholder="14 رقماً" required></div>
+        <div class="field"><label>المصروفات الشهرية المقررة للطالب (ج.م)</label><input id="newStudentFee" type="number" min="0" placeholder="اتركه فارغاً لاستخدام الافتراضي 1500"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn ghost" type="button" data-act="close-dialog">إلغاء</button>
+        <button class="btn primary" type="submit">إضافة الطالب</button>
+      </div>
+    </form>
+
+    <!-- فورم إضافة معلم / مدرب -->
+    <form id="teacherForm" hidden>
+      <div class="form-grid">
+        <div class="field"><label>النوع</label><select id="newTeacherType"><option value="practical">معلم عملي (مدرب)</option><option value="theory">معلم نظري</option></select></div>
+        <div class="field"><label>اسم المعلم</label><input id="newTeacherName" required></div>
+        <div class="field"><label>الرقم القومي</label><input id="newTeacherNid" inputmode="numeric" maxlength="14" required></div>
+        <div class="field"><label>القسم المسؤول عنه</label><select id="newTeacherSection" required></select></div>
+        <div class="field"><label>تاريخ التعيين</label><input id="newTeacherHire" type="date" required></div>
+        <div class="field"><label>الراتب (ج.م)</label><input id="newTeacherSalary" type="number" min="0" value="7500" required></div>
+        <div class="field full"><label>المادة (للمعلم النظري فقط - اختياري)</label><input id="newTeacherSubject" placeholder="مثلاً: الرياضيات"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn ghost" type="button" data-act="close-dialog">إلغاء</button>
+        <button class="btn primary" type="submit">إضافة المعلم</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- ============================================================
+     نافذة التعديل العامة (تعديل قسم / طالب / معلم) مع زر حفظ وإلغاء
+============================================================ -->
+<dialog id="editDialog">
+  <div class="dlg-head">
+    <div><h2 id="editDlgTitle">تعديل البيانات</h2><p id="editDlgSub">يمكنك تعديل البيانات وحفظها أو إلغاء التعديل</p></div>
+    <button class="icon-btn" data-act="close-dialog" title="إغلاق">✕</button>
+  </div>
+  <div class="dlg-body" id="editDlgBody"></div>
+</dialog>
+
+<!-- ============================================================
+     نافذة ملف الطالب الشامل (5 تبويبات: الحضور / السلوك / عملي / نظري / المصروفات)
+============================================================ -->
+<dialog id="studentDialog">
+  <div class="dlg-head">
+    <div id="studentHead"></div>
+    <div class="dlg-head-tools">
+      <button class="btn ghost sm" data-act="print-student">🖨️ طباعة الملف</button>
+      <button class="btn ghost sm" data-act="edit-current-student">✏️ تعديل الطالب</button>
+      <button class="btn danger sm" data-act="delete-current-student">🗑 حذف الطالب</button>
+      <button class="icon-btn" data-act="close-dialog" title="إغلاق">✕</button>
+    </div>
+  </div>
+  <div class="dlg-body">
+    <div class="tabs" id="studentTabs"></div>
+    <div id="studentTabBody"></div>
+  </div>
+</dialog>
+
+<!-- رسالة الحفظ / التنبيه -->
+<div id="toast" class="toast"></div>
+
+<!-- حاوية الطباعة المخفية: تتعبى تلقائياً قبل أمر window.print() -->
+<section id="printArea"></section>
+
+<script>
+/* ============================================================
+   الجزء 0: شعار مدارس الكمال بصيغة احتياطية (Base64)
+   الهدف: لو ملف index.html اتفتح لوحده بدون ملف logo.jpg جنبه،
+   الشعار يفضل ظاهر في الشاشة وفي الطباعة بدون أي مشاكل.
+============================================================ */
+const LOGO_DATA_URI = "data:image/jpeg;base64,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";
+
+/* ============================================================
+   الجزء 1: الثوابت والإعدادات العامة للنظام
+   - مفتاح التخزين في المتصفح (localStorage)
+   - الصفوف، الأقسام، المواد، جدول المعلمين، وقيمة المصروفات الافتراضية 1500 ج.م
+============================================================ */
+const STORE_KEY = 'alkamal-school-admin-v2';
+const LEGACY_KEY = 'school-admin-v1';
+const START_DATE = '2025-09-01';
+const DEFAULT_MONTHLY_FEE = 1500; // القيمة الافتراضية للمصروفات الشهرية
+
+function getToday(){
+  const n = new Date();
+  return n.getFullYear() + '-' + String(n.getMonth()+1).padStart(2,'0') + '-' + String(n.getDate()).padStart(2,'0');
+}
+const TODAY = getToday();
+const CURRENT_MONTH = TODAY.slice(0, 7); // بصيغة YYYY-MM
+
+const GRADES = [
+  {id:'g1', name:'الصف الأول الثانوي', short:'أول ثانوي'},
+  {id:'g2', name:'الصف الثاني الثانوي', short:'ثاني ثانوي'},
+  {id:'g3', name:'الصف الثالث الثانوي', short:'ثالث ثانوي'}
+];
+
+const SECTION_NAMES = ['جرافيك','برمجة','كهرباء','ذكاء اصطناعي','ميكانيكا','إلكترونيات','تصميم','شبكات','طباعة','أتمتة'];
+const SUBJECTS = ['العربي','الرياضيات','الإنجليزي','العلوم','الفرنساوي','الرسم الهندسي'];
+
+const SCHEDULE = {
+  g1:{days:'الأحد والاثنين', start:'08:00 ص', end:'03:00 م', break:'11:45 ص'},
+  g2:{days:'الثلاثاء إلى الخميس', start:'08:00 ص', end:'03:00 م', break:'11:45 ص'},
+  g3:{days:'السبت والأحد (حسب الخطة)', start:'08:00 ص', end:'03:00 م', break:'11:45 ص'}
+};
+
+const FIRST_NAMES = ['أحمد','محمد','محمود','عمر','يوسف','إبراهيم','عبدالله','علي','حسن','كريم','شريف','طارق','باسم','وليد','مصطفى','عمرو','فهد','ناصر','سالم','راضي'];
+const LAST_NAMES  = ['الخطيب','المصري','عبد الرحمن','السيد','أحمد','محمد','السالم','الحربي','منصور','الزهراني'];
+
+const ARABIC_MONTHS = {
+  '01':'يناير','02':'فبراير','03':'مارس','04':'أبريل','05':'مايو','06':'يونيو',
+  '07':'يوليو','08':'أغسطس','09':'سبتمبر','10':'أكتوبر','11':'نوفمبر','12':'ديسمبر'
+};
+
+// تحويل YYYY-MM إلى اسم شهر عربي واضح (مثلاً: نوفمبر 2026)
+function formatMonth(ym){
+  if(!ym || !ym.includes('-')) return ym || '';
+  const [y, m] = ym.split('-');
+  return (ARABIC_MONTHS[m] || m) + ' ' + y;
+}
+
+// توليد قائمة أشهر العام الدراسي الحالية (من سبتمبر لحد يونيو)
+function getAcademicMonths(){
+  const [yStr, mStr] = CURRENT_MONTH.split('-');
+  const y = Number(yStr), m = Number(mStr);
+  const startYear = m >= 9 ? y : y - 1;
+  const months = [];
+  for(let mm = 9; mm <= 12; mm++) months.push(startYear + '-' + String(mm).padStart(2,'0'));
+  for(let mm = 1; mm <= 6; mm++) months.push((startYear + 1) + '-' + String(mm).padStart(2,'0'));
+  return months;
+}
+
+/* ============================================================
+   الجزء 2: توليد البيانات الابتدائية (Seed)
+   3 صفوف × 10 أقسام × 20 طالب + معلمون + مصروفات تجريبية أولية
+============================================================ */
+function makeNid(i){
+  return '2' + String(30000000000000 + i * 7919).slice(-13);
+}
+
+function seedData(){
+  const sections = [], students = [], teachers = [], fees = {};
+  let n = 0;
+  const academic = getAcademicMonths();
+
+  GRADES.forEach(g => {
+    SECTION_NAMES.forEach((name, idx) => {
+      sections.push({ id: g.id + '-' + idx, grade: g.id, index: idx, name: name });
+      for(let k = 0; k < 20; k++){
+        n++;
+        const sid = 'u' + n;
+        students.push({
+          id: sid,
+          grade: g.id,
+          section: idx,
+          name: FIRST_NAMES[n % FIRST_NAMES.length] + ' ' + LAST_NAMES[(n*3 + k) % LAST_NAMES.length],
+          nid: makeNid(n),
+          monthlyFee: null // null معناها يستخدم القيمة الافتراضية للإدارة (1500 ج.م)
+        });
+
+        // بيانات مصروفات تجريبية واقعية (بعض الطلاب مسددين الشهر الحالي والبعض جزئي/متأخر)
+        fees[sid] = {};
+        academic.forEach(ym => {
+          if(ym < CURRENT_MONTH){
+            fees[sid][ym] = { expected: DEFAULT_MONTHLY_FEE, paid: DEFAULT_MONTHLY_FEE, date: ym + '-05', note: 'سداد منتظم' };
+          }else if(ym === CURRENT_MONTH){
+            if(n % 4 === 0){
+              fees[sid][ym] = { expected: DEFAULT_MONTHLY_FEE, paid: DEFAULT_MONTHLY_FEE, date: TODAY, note: 'نقدي - الخزينة' };
+            }else if(n % 7 === 0){
+              fees[sid][ym] = { expected: DEFAULT_MONTHLY_FEE, paid: 750, date: TODAY, note: 'دفعة أولى' };
+            }
+          }
+        });
+      }
+    });
+
+    for(let t = 0; t < 3; t++){
+      n++;
+      teachers.push({
+        id:'t'+n, type:'practical',
+        name: FIRST_NAMES[(n+5) % FIRST_NAMES.length] + ' ' + LAST_NAMES[(n*2) % LAST_NAMES.length],
+        nid: makeNid(n), grade:g.id, section:t*3,
+        hireDate:'2024-09-01', salary:7500 + t*500
+      });
+    }
+    for(let t = 0; t < 2; t++){
+      n++;
+      teachers.push({
+        id:'t'+n, type:'theory',
+        name: FIRST_NAMES[(n+9) % FIRST_NAMES.length] + ' ' + LAST_NAMES[(n*4) % LAST_NAMES.length],
+        nid: makeNid(n), grade:g.id, section:null,
+        subject: SUBJECTS[(t*3 + GRADES.indexOf(g)) % SUBJECTS.length],
+        hireDate:'2023-10-15', salary:8200
+      });
+    }
+  });
+
+  return {
+    settings: { schoolName:'مدارس الكمال ترند لينك الصناعية', monthlyFee: DEFAULT_MONTHLY_FEE },
+    sections, students, teachers,
+    attendance:{}, behavior:{}, practical:{}, theory:{}, fees
+  };
+}
+
+/* ============================================================
+   الجزء 3: تحميل / ترقية / حفظ البيانات في localStorage
+   لو كان في بيانات قديمة محفوظة، بنكمّل الحقول الجديدة عليها بدون ما نضيع أي بيانات.
+============================================================ */
+function ensureStateShape(data){
+  if(!data || typeof data !== 'object') return seedData();
+  data.settings = data.settings || { schoolName:'مدارس الكمال ترند لينك الصناعية', monthlyFee: DEFAULT_MONTHLY_FEE };
+  if(data.settings.monthlyFee === undefined || data.settings.monthlyFee === null) data.settings.monthlyFee = DEFAULT_MONTHLY_FEE;
+  data.sections = Array.isArray(data.sections) ? data.sections : [];
+  data.students = Array.isArray(data.students) ? data.students : [];
+  data.teachers = Array.isArray(data.teachers) ? data.teachers : [];
+  data.attendance = data.attendance || {};
+  data.behavior = data.behavior || {};
+  data.practical = data.practical || {};
+  data.theory = data.theory || {};
+  data.fees = data.fees || {};
+  return data;
+}
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem(LEGACY_KEY);
+    return raw ? ensureStateShape(JSON.parse(raw)) : null;
+  }catch(err){ return null; }
+}
+
+let state = loadData() || seedData();
+
+function saveData(showMessage = true, msg = '✅ تم الحفظ بنجاح'){
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  const feeBadge = $('#topFeeVal');
+  if(feeBadge) feeBadge.textContent = Number(state.settings.monthlyFee || DEFAULT_MONTHLY_FEE).toLocaleString('ar-EG');
+  if(showMessage) toast(msg);
+}
+
+/* ============================================================
+   الجزء 4: دوال مساعدة سريعة وإدارة حالة الواجهة
+============================================================ */
+const $ = selector => document.querySelector(selector);
+
+function esc(value){
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[ch]));
+}
+
+const gradeName = id => (GRADES.find(g => g.id === id) || {}).name || id;
+const studentById = id => state.students.find(s => s.id === id);
+const teacherById = id => state.teachers.find(t => t.id === id);
+const sectionObj = (g, i) => state.sections.find(s => s.grade === g && s.index === i);
+const studentsOf = (g, i) => state.students.filter(s => s.grade === g && s.section === i);
+const nextId = (prefix, arr) => prefix + (Math.max(0, ...arr.map(x => Number(String(x.id).slice(1)) || 0)) + 1);
+const money = val => Number(val || 0).toLocaleString('ar-EG') + ' ج.م';
+
+// حالة الواجهة الحالية
+const ui = {
+  view:'dashboard',
+  grade:'g1',
+  section:null,
+  teacherType:'practical',
+  teacherGrade:'',
+  teacherSearch:'',
+  studentId:null,
+  studentTab:'attendance',
+  chosenDate:TODAY,
+  search:'',
+  globalSearch:'',
+  editingNoteIndex:null,   // لو المدير بيعدل ملاحظة معينة في ملف الطالب
+  feeMonth:CURRENT_MONTH,  // الشهر المختار داخل تبويب مصروفات الطالب
+  editingFeeMonth:null,    // الشهر اللي بيتعدل حالياً في نموذج المصروفات
+  feesFilterMonth:CURRENT_MONTH,
+  feesFilterGrade:'',
+  feesFilterSection:'',
+  feesFilterStatus:'',
+  feesSearch:''
+};
+
+/* ============================================================
+   الجزء 5: منطق الحضور والغياب
+============================================================ */
+function baseStatus(student, date){
+  const dt = new Date(date + 'T00:00:00');
+  const day = dt.getDay();
+  if(day === 5 || day === 6) return 'عطلة';
+  let hash = 0;
+  const key = student.id + '|' + date;
+  for(let i = 0; i < key.length; i++) hash = (hash * 33 + key.charCodeAt(i)) % 101;
+  return hash < 70 ? 'حاضر' : hash < 86 ? 'متأخر' : 'غايب';
+}
+
+function statusOf(student, date){
+  const custom = (state.attendance[student.id] || {})[date];
+  return custom || baseStatus(student, date);
+}
+
+function statusBadge(status){
+  const cls = status === 'حاضر' ? 'ok' : status === 'متأخر' ? 'warn' : status === 'غايب' ? 'bad' : 'off';
+  return '<span class="badge ' + cls + '">' + esc(status) + '</span>';
+}
+
+/* ============================================================
+   الجزء 6: منطق المصروفات الشهرية (افتراضي 1500 ج.م)
+   - كل طالب له مصروف شهري مقرر (من إعدادات الطالب أو الافتراضي 1500 ج.م)
+   - حساب المطلوب، المدفوع، المتبقي، وحالة السداد لأي شهر
+============================================================ */
+function getStudentMonthlyExpected(student){
+  if(student && student.monthlyFee !== null && student.monthlyFee !== undefined && student.monthlyFee !== ''){
+    return Number(student.monthlyFee);
+  }
+  return Number(state.settings.monthlyFee ?? DEFAULT_MONTHLY_FEE);
+}
+
+function getFeeRecord(student, ym){
+  const rec = (state.fees[student.id] || {})[ym];
+  const defaultExp = getStudentMonthlyExpected(student);
+  const expected = rec && rec.expected !== undefined ? Number(rec.expected) : defaultExp;
+  const paid = rec && rec.paid !== undefined ? Number(rec.paid) : 0;
+  const remaining = Math.max(0, expected - paid);
+  let status = 'غير مدفوع';
+  let cls = 'bad';
+  if(expected === 0){
+    status = 'معفى';
+    cls = 'off';
+  }else if(paid >= expected){
+    status = 'مدفوع';
+    cls = 'ok';
+  }else if(paid > 0){
+    status = 'جزئي';
+    cls = 'warn';
+  }
+  return {
+    ym,
+    expected,
+    paid,
+    remaining,
+    status,
+    cls,
+    date: rec ? (rec.date || '') : '',
+    note: rec ? (rec.note || '') : '',
+    hasCustomRecord: Boolean(rec)
+  };
+}
+
+function feeStatusBadge(rec){
+  return `<span class="badge ${rec.cls}">${esc(rec.status)}</span>`;
+}
+
+// إحصائيات المصروفات لمجموعة طلاب في شهر معين
+function computeFeeSummary(studentsList, ym){
+  let totalExpected = 0, totalPaid = 0, paidCount = 0, partialCount = 0, unpaidCount = 0;
+  studentsList.forEach(s => {
+    const r = getFeeRecord(s, ym);
+    totalExpected += r.expected;
+    totalPaid += r.paid;
+    if(r.cls === 'ok' || r.cls === 'off') paidCount++;
+    else if(r.cls === 'warn') partialCount++;
+    else unpaidCount++;
+  });
+  return {
+    count: studentsList.length,
+    totalExpected,
+    totalPaid,
+    totalRemaining: Math.max(0, totalExpected - totalPaid),
+    paidCount,
+    partialCount,
+    unpaidCount
+  };
+}
+
+/* ============================================================
+   الجزء 7: بناء صفحات النظام (لوحة التحكم / المراحل / المصروفات / المعلمين)
+============================================================ */
+let toastTimer;
+function toast(message){
+  const box = $('#toast');
+  box.textContent = message;
+  box.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.classList.remove('show'), 2300);
+}
+
+function statCard(label, value, note, icon){
+  return `<div class="card stat">
+    <div class="stat-ico">${icon}</div>
+    <div><div class="num">${value}</div><div class="lbl">${label}<br><small>${note}</small></div></div>
+  </div>`;
+}
+
+// نتائج البحث الإداري السريع في لوحة التحكم
+function globalSearchResultsHTML(){
+  const q = ui.globalSearch.trim();
+  if(!q) return '<p style="font-size:.8rem;color:var(--muted);margin-top:10px">اكتب اسم أي طالب أو معلم أو رقمه القومي للوصول الفوري وتعديل بياناته أو مصروفاته.</p>';
+  const matchedStudents = state.students.filter(s => s.name.includes(q) || s.nid.includes(q)).slice(0, 8);
+  const matchedTeachers = state.teachers.filter(t => t.name.includes(q) || t.nid.includes(q)).slice(0, 5);
+  if(!matchedStudents.length && !matchedTeachers.length){
+    return '<p style="font-size:.82rem;color:var(--muted);margin-top:10px">لا توجد نتائج مطابقة.</p>';
+  }
+  return `<div class="global-search-results">
+    ${matchedStudents.map(s => {
+      const sec = sectionObj(s.grade, s.section);
+      const fee = getFeeRecord(s, CURRENT_MONTH);
+      return `<div class="mini-row">
+        <div>
+          <b>🎓 ${esc(s.name)}</b>
+          <span> • ${gradeName(s.grade)} - ${esc(sec ? sec.name : '')} • قومي: ${esc(s.nid)}</span>
+        </div>
+        <div class="row-actions">
+          ${feeStatusBadge(fee)}
+          <button class="btn teal sm" data-act="open-student" data-id="${s.id}" data-tab="fees">المصروفات</button>
+          <button class="btn ghost sm" data-act="open-student" data-id="${s.id}" data-tab="attendance">الملف</button>
+        </div>
+      </div>`;
+    }).join('')}
+    ${matchedTeachers.map(t => `<div class="mini-row">
+      <div>
+        <b>♙ ${esc(t.name)}</b>
+        <span> • ${t.type === 'practical' ? 'معلم عملي' : 'معلم نظري'} • ${gradeName(t.grade)}</span>
+      </div>
+      <div class="row-actions">
+        <button class="btn ghost sm" data-act="edit-teacher" data-id="${t.id}">✏️ تعديل</button>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// 7.1 الصفحة الرئيسية (لوحة التحكم الإدارية)
+function dashboardHTML(){
+  const practicalCount = state.teachers.filter(t => t.type === 'practical').length;
+  const feeSummary = computeFeeSummary(state.students, CURRENT_MONTH);
+  const defaultFee = Number(state.settings.monthlyFee ?? DEFAULT_MONTHLY_FEE);
+
+  return `
+    <div class="page-head">
+      <div>
+        <span class="eyebrow">مركز الإدارة والتحكم • مدارس الكمال</span>
+        <h1>مرحباً بك في نظام إدارة مدارس الكمال</h1>
+        <p>تحكم كامل في المراحل، الأقسام، الطلاب، المصروفات الشهرية، الملاحظات، المعلمين، وطباعة القوائم.</p>
+      </div>
+      <div class="page-head-actions">
+        <button class="btn ghost" data-act="print-dashboard">🖨️ طباعة ملخص المدرسة</button>
+        <button class="btn primary" data-act="open-add">+ إضافة جديدة</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      ${statCard('المراحل الدراسية', GRADES.length, 'أول / ثاني / ثالث ثانوي', '▤')}
+      ${statCard('الأقسام', state.sections.length, 'أقسام قابلة للتعديل والحذف', '◫')}
+      ${statCard('إجمالي الطلاب', state.students.length, 'ملف شامل لكل طالب', '♟')}
+      ${statCard('المحصّل (' + formatMonth(CURRENT_MONTH) + ')', money(feeSummary.totalPaid), feeSummary.paidCount + ' مسدد من ' + feeSummary.count, '💳')}
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>المراحل الدراسية</h3>
+        <p style="font-size:.8rem;color:var(--muted)">ادخل على أي صف لعرض قوائم الأسماء والأقسام وطباعتها</p>
+        <div class="mini-list">
+          ${GRADES.map(g => `<div class="mini-row"><b>${g.name}</b>
+            <span>${state.sections.filter(s => s.grade === g.id).length} أقسام • ${state.students.filter(s => s.grade === g.id).length} طالب</span>
+            <button class="btn teal sm" data-act="open-grade" data-grade="${g.id}">عرض القوائم</button></div>`).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>إدارة المصروفات الشهرية وإجراءات سريعة</h3>
+        <p style="font-size:.8rem;color:var(--muted)">قيمة المصروف الشهري الافتراضية للطلاب</p>
+        <div class="panel-box" style="margin-top:12px;margin-bottom:12px">
+          <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
+            <div class="field" style="flex:1;min-width:140px">
+              <label>المصروفات الشهرية الافتراضية (ج.م)</label>
+              <input id="globalMonthlyFeeInput" type="number" min="0" value="${defaultFee}">
+            </div>
+            <button class="btn primary sm" data-act="save-global-fee">حفظ القيمة</button>
+            <button class="btn ghost sm" data-act="reset-global-fee-input">إلغاء</button>
+          </div>
+          <small style="display:block;color:var(--muted);margin-top:8px">المتبقي لهذا الشهر: <b>${money(feeSummary.totalRemaining)}</b></small>
+        </div>
+        <div class="mini-list" style="margin-top:0">
+          <button class="mini-row" data-act="nav" data-nav="fees"><b>💳 كشف المصروفات الشهرية</b><span>تحصيل وطباعة القوائم</span></button>
+          <button class="mini-row" data-act="open-add" data-tab="student"><b>＋ إضافة طالب جديد</b><span>اسم + رقم قومي + مصروفات</span></button>
+          <button class="mini-row" data-act="nav" data-nav="teachers"><b>♙ المدربون والمعلمون (${state.teachers.length})</b><span>${practicalCount} عملي • تعديل وحذف</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>🔎 البحث السريع في قاعدة بيانات المدرسة</h3>
+        <input id="globalSearchInput" class="search" style="width:100%;margin-top:10px" placeholder="ابحث عن أي طالب أو معلم بالاسم أو الرقم القومي..." value="${esc(ui.globalSearch)}">
+        <div id="globalSearchBox">${globalSearchResultsHTML()}</div>
+      </div>
+
+      <div class="card">
+        <h3>⚙️ أدوات الإدارة والنسخ الاحتياطي</h3>
+        <p style="font-size:.8rem;color:var(--muted)">احفظ نسخة من بيانات المدرسة أو استرجعها في أي وقت</p>
+        <div class="mini-list">
+          <button class="mini-row" data-act="export-json"><b>⬇ تصدير نسخة احتياطية (JSON)</b><span>حفظ كل البيانات على جهازك</span></button>
+          <label class="mini-row" style="cursor:pointer">
+            <b>⬆ استيراد نسخة احتياطية</b><span>رفع ملف JSON محفوظ</span>
+            <input id="importJsonInput" type="file" accept=".json,application/json" hidden>
+          </label>
+          <button class="mini-row" data-act="reset-all-data"><b style="color:var(--bad)">↺ إعادة ضبط البيانات الافتراضية</b><span>مسح التعديلات والبدء من جديد</span></button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// 7.2 صفحة المراحل والأقسام وقوائم الطلاب
+function gradesHTML(){
+  const cards = GRADES.map(g => {
+    const secs = state.sections.filter(s => s.grade === g.id);
+    return `<div class="card grade-card">
+      <div class="grade-head">
+        <div><h3>${g.name}</h3><p>${secs.length} أقسام • ${state.students.filter(s => s.grade === g.id).length} طالب</p></div>
+        <button class="btn ghost sm" data-act="go-teachers" data-grade="${g.id}">مدربو الصف</button>
+      </div>
+      <div class="section-grid">
+        ${secs.map(s => `<button class="section-chip ${ui.grade === g.id && ui.section === s.index ? 'selected' : ''}"
+            data-act="select-section" data-grade="${g.id}" data-index="${s.index}">
+            <span>${esc(s.name)}</span><small>${studentsOf(g.id, s.index).length} طالب</small></button>`).join('')}
+      </div>
+      <button class="btn line sm full" data-act="add-section-to" data-grade="${g.id}">+ إضافة قسم لهذا الصف</button>
+    </div>`;
+  }).join('');
+
+  const panel = ui.section === null
+    ? '<div class="card hint">👆 اختر قسماً من أي صف لعرض قائمة الأسماء، المصروفات، التعديل والحذف، والطباعة.</div>'
+    : sectionPanelHTML();
+
+  return `<div class="page-head">
+      <div><span class="eyebrow">المراحل الدراسية</span>
+      <h1>قوائم الطلاب والأقسام</h1><p>اضغط على أي قسم لعرض طلابه، تعديل القسم أو حذفه، أو طباعة القائمة.</p></div>
+      <div class="page-head-actions">
+        <button class="btn primary" data-act="open-add" data-tab="student">+ طالب جديد</button>
+      </div>
+    </div>
+    ${cards}${panel}`;
+}
+
+function filteredStudents(){
+  const all = studentsOf(ui.grade, ui.section);
+  const q = ui.search.trim();
+  if(!q) return all;
+  return all.filter(s => s.name.includes(q) || s.nid.includes(q));
+}
+
+function rowsHTML(list){
+  if(!list.length) return '<tr><td colspan="5" class="empty">لا توجد نتائج مطابقة للبحث</td></tr>';
+  return list.map((s, i) => {
+    const feeRec = getFeeRecord(s, CURRENT_MONTH);
+    return `
+    <tr>
+      <td class="row-no">${i + 1}</td>
+      <td><b>${esc(s.name)}</b><span class="nid">الرقم القومي: ${esc(s.nid)}</span></td>
+      <td>${statusBadge(statusOf(s, TODAY))}</td>
+      <td>
+        ${feeStatusBadge(feeRec)}
+        <span class="nid">${money(feeRec.paid)} / ${money(feeRec.expected)}</span>
+      </td>
+      <td><div class="row-actions">
+        <button class="btn ghost sm" data-act="open-student" data-id="${s.id}" data-tab="attendance">الحضور</button>
+        <button class="btn ghost sm" data-act="open-student" data-id="${s.id}" data-tab="behavior">السلوك</button>
+        <button class="btn teal sm" data-act="open-student" data-id="${s.id}" data-tab="fees">المصروفات</button>
+        <button class="btn ghost sm" data-act="open-student" data-id="${s.id}" data-tab="practical">عملي</button>
+        <button class="btn ghost sm" data-act="open-student" data-id="${s.id}" data-tab="theory">نظري</button>
+        <button class="icon-btn" data-act="edit-student" data-id="${s.id}" title="تعديل بيانات الطالب">✏️</button>
+        <button class="icon-btn danger" data-act="delete-student" data-id="${s.id}" title="حذف الطالب">🗑</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function sectionPanelHTML(){
+  const sec = sectionObj(ui.grade, ui.section);
+  const all = studentsOf(ui.grade, ui.section);
+  if(!sec) return '<div class="card hint">لم يتم العثور على القسم المحدد.</div>';
+  return `<div class="card panel">
+    <div class="panel-head">
+      <div>
+        <span class="eyebrow">${gradeName(ui.grade)}</span>
+        <h2>قسم ${esc(sec.name)}</h2>
+        <p>إجمالي ${all.length} طالب • مصروفات شهر ${formatMonth(CURRENT_MONTH)} • تحكم كامل بالتعديل والحذف والطباعة</p>
+      </div>
+      <div class="panel-actions">
+        <input id="studentSearch" class="search" placeholder="ابحث بالاسم أو الرقم القومي..." value="${esc(ui.search)}">
+        <button class="btn navy sm" data-act="print-section" data-grade="${ui.grade}" data-index="${ui.section}">🖨️ طباعة القائمة</button>
+        <button class="btn ghost sm" data-act="edit-section" data-grade="${ui.grade}" data-index="${ui.section}">✏️ تعديل القسم</button>
+        <button class="btn danger sm" data-act="delete-section" data-grade="${ui.grade}" data-index="${ui.section}">🗑 حذف القسم</button>
+        <button class="btn teal sm" data-act="go-teachers" data-grade="${ui.grade}">♙ المدربون</button>
+        <button class="btn primary sm" data-act="add-student-to" data-grade="${ui.grade}" data-index="${ui.section}">+ طالب</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>اسم الطالب / الرقم القومي</th><th>حالة اليوم</th><th>مصروفات الشهر الحالي</th><th>الملف والإجراءات</th></tr></thead>
+      <tbody id="studentRows">${rowsHTML(filteredStudents())}</tbody>
+    </table></div>
+  </div>`;
+}
+
+// 7.3 صفحة إدارة المصروفات الشهرية لجميع الطلاب (مع الفلترة والطباعة)
+function getFilteredFeesStudents(){
+  const q = ui.feesSearch.trim();
+  return state.students.filter(s => {
+    if(ui.feesFilterGrade && s.grade !== ui.feesFilterGrade) return false;
+    if(ui.feesFilterSection !== '' && s.section !== Number(ui.feesFilterSection)) return false;
+    if(q && !s.name.includes(q) && !s.nid.includes(q)) return false;
+    if(ui.feesFilterStatus){
+      const rec = getFeeRecord(s, ui.feesFilterMonth);
+      if(ui.feesFilterStatus === 'paid' && rec.cls !== 'ok') return false;
+      if(ui.feesFilterStatus === 'partial' && rec.cls !== 'warn') return false;
+      if(ui.feesFilterStatus === 'unpaid' && rec.cls !== 'bad') return false;
+      if(ui.feesFilterStatus === 'exempt' && rec.cls !== 'off') return false;
+    }
+    return true;
+  });
+}
+
+function feesHTML(){
+  const ym = ui.feesFilterMonth || CURRENT_MONTH;
+  const list = getFilteredFeesStudents();
+  const sum = computeFeeSummary(list, ym);
+  const availableSections = ui.feesFilterGrade
+    ? state.sections.filter(s => s.grade === ui.feesFilterGrade)
+    : [];
+
+  return `
+    <div class="page-head">
+      <div>
+        <span class="eyebrow">الحسابات وشؤون الطلاب</span>
+        <h1>إدارة المصروفات الشهرية</h1>
+        <p>متابعة وتحصيل وتعديل وإلغاء وطباعة مصروفات طلاب مدارس الكمال (القيمة الافتراضية ${money(state.settings.monthlyFee)}).</p>
+      </div>
+      <div class="page-head-actions">
+        <button class="btn navy" data-act="print-fees">🖨️ طباعة قائمة المصروفات</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      ${statCard('الطلاب في القائمة', sum.count, formatMonth(ym), '♟')}
+      ${statCard('إجمالي المطلوب', money(sum.totalExpected), 'حسب المقرر لكل طالب', '📄')}
+      ${statCard('إجمالي المحصّل', money(sum.totalPaid), sum.paidCount + ' مسدد • ' + sum.partialCount + ' جزئي', '✅')}
+      ${statCard('إجمالي المتبقي', money(sum.totalRemaining), sum.unpaidCount + ' غير مسدد', '⏳')}
+    </div>
+
+    <div class="card">
+      <div class="panel-head">
+        <div>
+          <h2>قائمة سداد شهر ${formatMonth(ym)}</h2>
+          <p>استخدم الفلاتر لتحديد صف أو قسم أو متأخرات ثم اطبع القائمة أو عدّل السداد مباشرة.</p>
+        </div>
+        <div class="panel-actions">
+          <input type="month" id="feesFilterMonth" class="select-input" value="${esc(ym)}">
+          <select id="feesFilterGrade" class="select-input">
+            <option value="">كل الصفوف</option>
+            ${GRADES.map(g => `<option value="${g.id}" ${ui.feesFilterGrade === g.id ? 'selected' : ''}>${g.name}</option>`).join('')}
+          </select>
+          <select id="feesFilterSection" class="select-input" ${!ui.feesFilterGrade ? 'disabled' : ''}>
+            <option value="">كل الأقسام</option>
+            ${availableSections.map(s => `<option value="${s.index}" ${String(ui.feesFilterSection) === String(s.index) ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+          </select>
+          <select id="feesFilterStatus" class="select-input">
+            <option value="">كل الحالات</option>
+            <option value="paid" ${ui.feesFilterStatus === 'paid' ? 'selected' : ''}>مدفوع بالكامل</option>
+            <option value="partial" ${ui.feesFilterStatus === 'partial' ? 'selected' : ''}>مدفوع جزئياً</option>
+            <option value="unpaid" ${ui.feesFilterStatus === 'unpaid' ? 'selected' : ''}>غير مدفوع</option>
+            <option value="exempt" ${ui.feesFilterStatus === 'exempt' ? 'selected' : ''}>معفى</option>
+          </select>
+          <input id="feesSearch" class="search" placeholder="ابحث بالاسم أو الرقم القومي..." value="${esc(ui.feesSearch)}">
+          <button class="btn ghost sm" data-act="clear-fees-filters">إلغاء الفلاتر</button>
+        </div>
+      </div>
+
+      <div class="table-wrap"><table>
+        <thead>
+          <tr><th>#</th><th>اسم الطالب / الرقم القومي</th><th>الصف والقسم</th><th>المطلوب</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th>إجراءات الإدارة</th></tr>
+        </thead>
+        <tbody>
+          ${list.length ? list.map((s, i) => {
+            const sec = sectionObj(s.grade, s.section);
+            const rec = getFeeRecord(s, ym);
+            return `<tr>
+              <td class="row-no">${i + 1}</td>
+              <td><b>${esc(s.name)}</b><span class="nid">الرقم القومي: ${esc(s.nid)}</span></td>
+              <td>${gradeName(s.grade)}<span class="nid">قسم ${esc(sec ? sec.name : '')}</span></td>
+              <td><b>${money(rec.expected)}</b></td>
+              <td>${money(rec.paid)}</td>
+              <td>${money(rec.remaining)}</td>
+              <td>${feeStatusBadge(rec)}</td>
+              <td><div class="row-actions">
+                ${rec.remaining > 0 ? `<button class="btn primary sm" data-act="quick-pay-fee" data-id="${s.id}" data-ym="${ym}">✓ تسديد ${rec.expected}</button>` : ''}
+                ${rec.paid > 0 ? `<button class="btn warn sm" data-act="cancel-fee-payment" data-id="${s.id}" data-ym="${ym}">إلغاء الدفع</button>` : ''}
+                <button class="btn ghost sm" data-act="open-student" data-id="${s.id}" data-tab="fees">تعديل / تفاصيل</button>
+              </div></td>
+            </tr>`;
+          }).join('') : '<tr><td colspan="8" class="empty">لا توجد بيانات مطابقة للفلاتر المختارة</td></tr>'}
+        </tbody>
+      </table></div>
+    </div>`;
+}
+
+// 7.4 صفحة المدربين والمعلمين
+function teacherCardHTML(t){
+  const sch = SCHEDULE[t.grade] || SCHEDULE.g1;
+  const sec = t.section === null || t.section === undefined ? null : sectionObj(t.grade, t.section);
+  return `<article class="card">
+    <div class="teacher-top">
+      <div class="avatar">${esc(String(t.name).charAt(0))}</div>
+      <div><b>${esc(t.name)}</b><span class="nid">الرقم القومي: ${esc(t.nid)}</span></div>
+      <div class="teacher-card-actions">
+        <button class="icon-btn" data-act="edit-teacher" data-id="${t.id}" title="تعديل المعلم">✏️</button>
+        <button class="icon-btn danger" data-act="delete-teacher" data-id="${t.id}" title="حذف المعلم">✕</button>
+      </div>
+    </div>
+    <div class="teacher-meta">
+      <div><span>النوع</span><b>${t.type === 'practical' ? 'معلم عملي (مدرب)' : 'معلم نظري'}</b></div>
+      <div><span>الصف</span><b>${gradeName(t.grade)}</b></div>
+      <div><span>القسم المسؤول</span><b>${t.type === 'practical' ? esc(sec ? sec.name : 'غير محدد') : 'كل الأقسام'}</b></div>
+      <div><span>المادة</span><b>${t.type === 'theory' ? esc(t.subject || 'عام / غير محدد') : '—'}</b></div>
+      <div><span>تاريخ التعيين</span><b>${esc(t.hireDate)}</b></div>
+      <div><span>الراتب</span><b>${money(t.salary)}</b></div>
+      ${t.type === 'practical' ? `
+        <div class="schedule"><span>الجدول التعليمي</span><b>${sch.days}</b></div>
+        <div><span>بداية اليوم</span><b>${sch.start}</b></div>
+        <div><span>نهاية اليوم</span><b>${sch.end}</b></div>
+        <div class="schedule"><span>موعد البريك</span><b>${sch.break}</b></div>` : ''}
+    </div>
+  </article>`;
+}
+
+function getFilteredTeachers(){
+  const q = ui.teacherSearch.trim();
+  return state.teachers.filter(t =>
+    t.type === ui.teacherType &&
+    (!ui.teacherGrade || t.grade === ui.teacherGrade) &&
+    (!q || t.name.includes(q) || t.nid.includes(q) || (t.subject || '').includes(q))
+  );
+}
+
+function teachersHTML(){
+  const list = getFilteredTeachers();
+  const practicalCount = state.teachers.filter(t => t.type === 'practical').length;
+  return `<div class="page-head">
+      <div><span class="eyebrow">الكوادر التعليمية</span>
+      <h1>المدربون والمعلمون</h1><p>إضافة وتعديل وحذف المعلمين والمدربين وطباعة كشوفاتهم بالرواتب والجدول.</p></div>
+      <div class="page-head-actions">
+        <button class="btn navy" data-act="print-teachers">🖨️ طباعة القائمة</button>
+        <button class="btn primary" data-act="open-add" data-tab="teacher">+ إضافة معلم</button>
+      </div>
+    </div>
+
+    <div class="teacher-options">
+      <button class="option-card ${ui.teacherType === 'practical' ? 'active' : ''}" data-act="teacher-type" data-type="practical">
+        <div class="option-ico">🛠</div><div><b>معلم عملي (مدرب)</b><span>${practicalCount} معلم • الأحد والاثنين لأول ثانوي / الثلاثاء للخميس لثاني ثانوي • 8 ص → 3 م • بريك 11:45</span></div>
+      </button>
+      <button class="option-card ${ui.teacherType === 'theory' ? 'active' : ''}" data-act="teacher-type" data-type="theory">
+        <div class="option-ico">📘</div><div><b>معلم نظري</b><span>${state.teachers.length - practicalCount} معلم • العربي والرياضيات والإنجليزي والعلوم والفرنساوي والرسم الهندسي</span></div>
+      </button>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div><b>عدد ${ui.teacherType === 'practical' ? 'معلمي العملي' : 'معلمي النظري'}: ${list.length}</b>
+      <span class="badge soft">النهاردة ${TODAY}</span></div>
+      <div class="panel-actions">
+        <input id="teacherSearch" class="search" placeholder="ابحث بالاسم أو الرقم القومي أو المادة..." value="${esc(ui.teacherSearch)}">
+        <select id="teacherGradeFilter" class="select-input" style="min-width:170px">
+          <option value="">كل الصفوف</option>
+          ${GRADES.map(g => `<option value="${g.id}" ${ui.teacherGrade === g.id ? 'selected' : ''}>${g.name}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+
+    <div class="teacher-grid-list">${list.length ? list.map(teacherCardHTML).join('') : '<div class="card empty">لا يوجد معلمون بهذا التصنيف</div>'}</div>`;
+}
+
+// دالة الرسم الرئيسية
+function render(){
+  const view = $('#view');
+  if(ui.view === 'dashboard') view.innerHTML = dashboardHTML();
+  else if(ui.view === 'grades') view.innerHTML = gradesHTML();
+  else if(ui.view === 'fees') view.innerHTML = feesHTML();
+  else view.innerHTML = teachersHTML();
+
+  document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === ui.view));
+  const titles = {
+    dashboard:'لوحة التحكم',
+    grades:'المراحل والأقسام',
+    fees:'المصروفات الشهرية',
+    teachers:'المدربون والمعلمون'
+  };
+  $('#crumbText').textContent = titles[ui.view] || 'لوحة التحكم';
+  const feeBadge = $('#topFeeVal');
+  if(feeBadge) feeBadge.textContent = Number(state.settings.monthlyFee || DEFAULT_MONTHLY_FEE).toLocaleString('ar-EG');
+}
+
+/* ============================================================
+   الجزء 8: ملف الطالب الكامل (الحضور / السلوك والملاحظات / عملي / نظري / المصروفات)
+============================================================ */
+function openStudent(id, tab){
+  const s = studentById(id);
+  if(!s) return;
+  ui.studentId = id;
+  ui.studentTab = tab || 'attendance';
+  ui.editingNoteIndex = null;
+  ui.editingFeeMonth = null;
+  const sec = sectionObj(s.grade, s.section);
+  const feeRec = getFeeRecord(s, CURRENT_MONTH);
+  $('#studentHead').innerHTML = `
+    <div class="student-title"><div class="avatar">${esc(s.name.charAt(0))}</div>
+    <div>
+      <h2>${esc(s.name)}</h2>
+      <span class="nid">الرقم القومي: ${esc(s.nid)}</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+        <span class="badge soft">${gradeName(s.grade)} • قسم ${esc(sec ? sec.name : '')}</span>
+        <span class="badge ${feeRec.cls}">مصروفات ${formatMonth(CURRENT_MONTH)}: ${feeRec.status}</span>
+      </div>
+    </div></div>`;
+  renderStudentTab();
+  $('#studentDialog').showModal();
+}
+
+// 8.1 تبويب الحضور والغياب
+function attendanceTab(s){
+  const date = ui.chosenDate;
+  const status = statusOf(s, date);
+  const changes = Object.entries(state.attendance[s.id] || {}).slice(-10).reverse();
+  return `<div class="info-line">📆 الفترة من <b>${START_DATE}</b> إلى <b>${TODAY}</b>. يمكنك تعديل حالة أي يوم أو حذف التعديل أو إلغاء الاختيار.</div>
+    <div class="panel-box">
+      <div class="attend-row">
+        <div class="field"><label>التاريخ</label><input type="date" id="attDate" min="${START_DATE}" max="${TODAY}" value="${date}"></div>
+        <div class="field"><label>الحالة</label><select id="attStatus">
+          ${['حاضر','متأخر','غايب','عطلة'].map(x => `<option ${x === status ? 'selected' : ''}>${x}</option>`).join('')}
+        </select></div>
+        <button class="btn primary" data-act="save-attendance">حفظ</button>
+        <button class="btn ghost" data-act="set-today">النهاردة</button>
+        <button class="btn ghost" data-act="cancel-attendance">إلغاء</button>
+      </div>
+      <div class="status-view">الحالة يوم ${date}: ${statusBadge(status)}</div>
+    </div>
+    <div class="section-subhead">
+      <h4>آخر التعديلات اليدوية (${changes.length})</h4>
+      ${changes.length ? '<button class="btn danger sm" data-act="clear-all-attendance">🗑 مسح كل التعديلات</button>' : ''}
+    </div>
+    ${changes.length ? changes.map(([d, st]) => `<div class="note-item"><div class="meta"><span>${d}</span><button class="btn danger sm" data-act="delete-attendance" data-date="${d}">🗑 حذف التعديل</button></div>${statusBadge(st)}</div>`).join('') : '<p style="font-size:.8rem;color:var(--muted)">لا توجد تعديلات يدوية حتى الآن.</p>'}`;
+}
+
+// 8.2 تبويب السلوك والملاحظات (إضافة + تعديل + حذف ملاحظة + حذف الكل + إلغاء)
+function behaviorTab(s){
+  const allNotes = state.behavior[s.id] || [];
+  const notes = allNotes.map((n, i) => ({n, i})).reverse();
+  const isEditing = ui.editingNoteIndex !== null && allNotes[ui.editingNoteIndex];
+  const editNote = isEditing ? allNotes[ui.editingNoteIndex] : null;
+
+  return `<div class="panel-box">
+      <h4 style="margin-bottom:10px">${isEditing ? '✏️ تعديل الملاحظة' : '＋ إضافة ملاحظة جديدة'}</h4>
+      <div class="form-grid">
+        <div class="field full"><label>نص الملاحظة (بيكتبها المدرب أو مدرس النظري أو الإدارة)</label>
+          <textarea id="noteText" placeholder="اكتب الملاحظة هنا...">${isEditing ? esc(editNote.text) : ''}</textarea>
+        </div>
+        <div class="field full"><label>اسم المدرب / المعلم / الإداري</label>
+          <input id="noteTeacher" placeholder="مثلاً: أ. محمد الخطيب" value="${isEditing ? esc(editNote.teacher || '') : ''}">
+        </div>
+      </div>
+      <div class="form-actions">
+        ${isEditing
+          ? `<button class="btn ghost" data-act="cancel-note-edit">إلغاء التعديل</button>
+             <button class="btn primary" data-act="update-note">حفظ التعديل</button>`
+          : `<button class="btn ghost" data-act="clear-note-form">إلغاء / تفريغ</button>
+             <button class="btn primary" data-act="save-behavior">إضافة ملاحظة</button>`}
+      </div>
+    </div>
+    <div class="section-subhead">
+      <h4>سجل الملاحظات (${notes.length})</h4>
+      ${notes.length ? '<button class="btn danger sm" data-act="delete-all-notes">🗑 مسح كل الملاحظات</button>' : ''}
+    </div>
+    ${notes.length ? notes.map(({n, i}) => `<div class="note-item">
+      <div class="meta">
+        <span>📅 ${esc(n.date)} • ✍️ ${esc(n.teacher || 'الإدارة')}${n.editedAt ? ' (معدّلة)' : ''}</span>
+        <div class="note-item-actions">
+          <button class="btn ghost sm" data-act="edit-note" data-i="${i}">✏️ تعديل</button>
+          <button class="btn danger sm" data-act="delete-note" data-i="${i}">🗑 مسح</button>
+        </div>
+      </div>
+      <div>${esc(n.text)}</div>
+    </div>`).join('') : '<p style="font-size:.8rem;color:var(--muted)">لا توجد ملاحظات مسجلة لهذا الطالب.</p>'}`;
+}
+
+// 8.3 تبويب الدرجات العملية (حفظ + إلغاء + حذف الدرجات)
+function practicalTab(s){
+  const g = state.practical[s.id] || {};
+  return `<div class="panel-box">
+    <div class="form-grid">
+      <div class="field"><label>درجة الامتحان الأسبوعي (من 100)</label><input id="weeklyScore" type="number" min="0" max="100" value="${g.weekly ?? ''}"></div>
+      <div class="field"><label>درجة الامتحان الشهري (من 100)</label><input id="monthlyScore" type="number" min="0" max="100" value="${g.monthly ?? ''}"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn danger sm" data-act="delete-practical">🗑 حذف الدرجات</button>
+      <button class="btn ghost" data-act="cancel-tab-changes">إلغاء التغييرات</button>
+      <button class="btn primary" data-act="save-practical">حفظ الدرجات العملية</button>
+    </div>
+  </div>
+  <div class="saved-scores">
+    <span class="pill">الأسبوعي: ${g.weekly ?? '—'}</span>
+    <span class="pill">الشهري: ${g.monthly ?? '—'}</span>
+  </div>`;
+}
+
+// 8.4 تبويب الدرجات النظرية (حفظ + إلغاء + حذف الدرجات)
+function theoryTab(s){
+  const g = state.theory[s.id] || {};
+  return `<div class="panel-box">
+    <div class="score-grid">
+      ${SUBJECTS.map((sub, i) => `<div class="field"><label>${sub}</label><input id="subj-${i}" type="number" min="0" max="100" value="${g[sub] ?? ''}"></div>`).join('')}
+    </div>
+    <div class="form-actions">
+      <button class="btn danger sm" data-act="delete-theory">🗑 حذف الدرجات</button>
+      <button class="btn ghost" data-act="cancel-tab-changes">إلغاء التغييرات</button>
+      <button class="btn primary" data-act="save-theory">حفظ الدرجات النظرية</button>
+    </div>
+  </div>
+  <div class="saved-scores">${SUBJECTS.map(sub => `<span class="pill">${sub}: ${g[sub] ?? '—'}</span>`).join('')}</div>`;
+}
+
+// 8.5 تبويب المصروفات الشهرية للطالب (الافتراضي 1500 ج.م + دفع + تعديل + إلغاء + حذف + طباعة)
+function feesTab(s){
+  const academic = getAcademicMonths();
+  const extraMonths = Object.keys(state.fees[s.id] || {});
+  const allMonths = Array.from(new Set([...academic, ...extraMonths])).sort();
+  const defaultExp = getStudentMonthlyExpected(s);
+
+  const activeYm = ui.editingFeeMonth || ui.feeMonth || CURRENT_MONTH;
+  const activeRec = getFeeRecord(s, activeYm);
+
+  // إجمالي المدفوع والمتبقي لكل أشهر العام الدراسي
+  let yearExpected = 0, yearPaid = 0;
+  allMonths.forEach(ym => {
+    const r = getFeeRecord(s, ym);
+    yearExpected += r.expected;
+    yearPaid += r.paid;
+  });
+  const yearRemaining = Math.max(0, yearExpected - yearPaid);
+
+  return `
+    <div class="saved-scores" style="margin-top:0;margin-bottom:14px">
+      <span class="pill">المصروفات الشهرية المقررة: ${money(defaultExp)}</span>
+      <span class="pill">إجمالي المدفوع: ${money(yearPaid)}</span>
+      <span class="pill ${yearRemaining > 0 ? 'warn' : ''}">إجمالي المتبقي (${allMonths.length} شهور): ${money(yearRemaining)}</span>
+      <button class="btn navy sm" style="margin-right:auto" data-act="print-student-fees">🖨️ طباعة كشف المصروفات</button>
+    </div>
+
+    <div class="panel-box">
+      <h4 style="margin-bottom:10px">${ui.editingFeeMonth ? '✏️ تعديل مصروفات شهر ' + formatMonth(activeYm) : '💳 تسجيل / تعديل دفع شهر'}</h4>
+      <div class="form-grid">
+        <div class="field"><label>الشهر</label><input id="feeMonthInput" type="month" value="${esc(activeYm)}"></div>
+        <div class="field"><label>تاريخ الدفع</label><input id="feeDateInput" type="date" value="${esc(activeRec.date || TODAY)}"></div>
+        <div class="field"><label>المبلغ المطلوب (ج.م)</label><input id="feeExpectedInput" type="number" min="0" value="${activeRec.expected}"></div>
+        <div class="field"><label>المبلغ المدفوع (ج.م)</label><input id="feePaidInput" type="number" min="0" value="${ui.editingFeeMonth ? activeRec.paid : activeRec.expected}"></div>
+        <div class="field full"><label>ملاحظة / رقم الإيصال</label><input id="feeNoteInput" placeholder="مثلاً: إيصال رقم 104 - نقدي" value="${esc(activeRec.note)}"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn ghost" data-act="cancel-fee-edit">إلغاء</button>
+        <button class="btn primary" data-act="save-student-fee">حفظ بيانات المصروفات</button>
+      </div>
+    </div>
+
+    <h4 style="margin-bottom:8px">سجل المصروفات الشهرية للعام الدراسي</h4>
+    <div class="table-wrap">
+      <table style="min-width:650px">
+        <thead>
+          <tr><th>الشهر</th><th>المطلوب</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th>التاريخ / ملاحظة</th><th>إجراءات</th></tr>
+        </thead>
+        <tbody>
+          ${allMonths.map(ym => {
+            const r = getFeeRecord(s, ym);
+            return `<tr>
+              <td><b>${formatMonth(ym)}</b></td>
+              <td>${money(r.expected)}</td>
+              <td>${money(r.paid)}</td>
+              <td>${money(r.remaining)}</td>
+              <td>${feeStatusBadge(r)}</td>
+              <td><small>${esc(r.date || '—')}${r.note ? ' • ' + esc(r.note) : ''}</small></td>
+              <td><div class="row-actions">
+                ${r.remaining > 0 ? `<button class="btn primary sm" data-act="quick-pay-fee" data-id="${s.id}" data-ym="${ym}">سداد ${r.expected}</button>` : ''}
+                <button class="btn ghost sm" data-act="edit-student-fee" data-ym="${ym}">✏️ تعديل</button>
+                ${r.paid > 0 ? `<button class="btn warn sm" data-act="cancel-fee-payment" data-id="${s.id}" data-ym="${ym}">إلغاء الدفع</button>` : ''}
+                ${r.hasCustomRecord ? `<button class="btn danger sm" data-act="delete-fee-record" data-id="${s.id}" data-ym="${ym}">🗑 حذف</button>` : ''}
+              </div></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+// تحديث تبويب الطالب الحالي
+function renderStudentTab(){
+  const s = studentById(ui.studentId);
+  if(!s) return;
+  const tabs = {
+    attendance: attendanceTab,
+    behavior: behaviorTab,
+    fees: feesTab,
+    practical: practicalTab,
+    theory: theoryTab
+  };
+  $('#studentTabs').innerHTML = [
+    ['attendance','الحضور والغياب'],
+    ['behavior','السلوك والملاحظات'],
+    ['fees','المصروفات الشهرية'],
+    ['practical','الدرجات العملية'],
+    ['theory','الدرجات النظرية']
+  ].map(([id, label]) => `<button class="tab ${ui.studentTab === id ? 'active' : ''}" data-act="student-tab" data-tab="${id}">${label}</button>`).join('');
+  $('#studentTabBody').innerHTML = tabs[ui.studentTab](s);
+}
+
+/* ============================================================
+   الجزء 9: نوافذ الإضافة والتعديل (مع زر إلغاء في كل نافذة)
+============================================================ */
+function sectionOptions(selectedGrade, selectedIndex){
+  return state.sections.map(s => {
+    const val = `${s.grade}|${s.index}`;
+    const isSel = selectedGrade === s.grade && Number(selectedIndex) === s.index;
+    return `<option value="${val}" ${isSel ? 'selected' : ''}>${gradeName(s.grade)} - ${esc(s.name)}</option>`;
+  }).join('');
+}
+
+function openAddDialog(tab, presetGrade, presetSection){
+  ui.addTab = tab || 'section';
+  $('#newSectionGrade').innerHTML = GRADES.map(g => `<option value="${g.id}" ${presetGrade === g.id ? 'selected' : ''}>${g.name}</option>`).join('');
+  $('#newStudentSection').innerHTML = sectionOptions(presetGrade, presetSection);
+  $('#newTeacherSection').innerHTML = sectionOptions(presetGrade, presetSection);
+  $('#newTeacherHire').value = TODAY;
+  $('#newStudentFee').placeholder = `اتركه فارغاً لاستخدام الافتراضي ${state.settings.monthlyFee}`;
+
+  document.querySelectorAll('#addDialog [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === ui.addTab));
+  ['section','student','teacher'].forEach(t => { $('#' + t + 'Form').hidden = (t !== ui.addTab); });
+  $('#addDialog').showModal();
+}
+
+function openEditSectionDialog(grade, index){
+  const sec = sectionObj(grade, Number(index));
+  if(!sec) return;
+  $('#editDlgTitle').textContent = 'تعديل بيانات القسم';
+  $('#editDlgSub').textContent = gradeName(grade);
+  $('#editDlgBody').innerHTML = `
+    <form id="editSectionForm" data-grade="${grade}" data-index="${index}">
+      <div class="form-grid">
+        <div class="field full"><label>اسم القسم</label><input id="editSectionName" value="${esc(sec.name)}" required></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn ghost" type="button" data-act="close-dialog">إلغاء</button>
+        <button class="btn primary" type="submit">حفظ التعديلات</button>
+      </div>
+    </form>`;
+  $('#editDialog').showModal();
+}
+
+function openEditStudentDialog(id){
+  const s = studentById(id);
+  if(!s) return;
+  $('#editDlgTitle').textContent = 'تعديل بيانات الطالب';
+  $('#editDlgSub').textContent = esc(s.name);
+  $('#editDlgBody').innerHTML = `
+    <form id="editStudentForm" data-id="${s.id}">
+      <div class="form-grid">
+        <div class="field"><label>اسم الطالب</label><input id="editStudentName" value="${esc(s.name)}" required></div>
+        <div class="field"><label>الرقم القومي</label><input id="editStudentNid" inputmode="numeric" maxlength="14" value="${esc(s.nid)}" required></div>
+        <div class="field"><label>الصف والقسم</label><select id="editStudentSection" required>${sectionOptions(s.grade, s.section)}</select></div>
+        <div class="field"><label>المصروفات الشهرية المخصصة (ج.م)</label>
+          <input id="editStudentFee" type="number" min="0" value="${s.monthlyFee !== null && s.monthlyFee !== undefined ? s.monthlyFee : ''}" placeholder="اتركه فارغاً للافتراضي (${state.settings.monthlyFee})">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn ghost" type="button" data-act="close-dialog">إلغاء</button>
+        <button class="btn primary" type="submit">حفظ التعديلات</button>
+      </div>
+    </form>`;
+  $('#editDialog').showModal();
+}
+
+function openEditTeacherDialog(id){
+  const t = teacherById(id);
+  if(!t) return;
+  $('#editDlgTitle').textContent = 'تعديل بيانات المعلم / المدرب';
+  $('#editDlgSub').textContent = esc(t.name);
+  $('#editDlgBody').innerHTML = `
+    <form id="editTeacherForm" data-id="${t.id}">
+      <div class="form-grid">
+        <div class="field"><label>النوع</label>
+          <select id="editTeacherType">
+            <option value="practical" ${t.type === 'practical' ? 'selected' : ''}>معلم عملي (مدرب)</option>
+            <option value="theory" ${t.type === 'theory' ? 'selected' : ''}>معلم نظري</option>
+          </select>
+        </div>
+        <div class="field"><label>اسم المعلم</label><input id="editTeacherName" value="${esc(t.name)}" required></div>
+        <div class="field"><label>الرقم القومي</label><input id="editTeacherNid" inputmode="numeric" maxlength="14" value="${esc(t.nid)}" required></div>
+        <div class="field"><label>القسم المسؤول عنه</label><select id="editTeacherSection" required>${sectionOptions(t.grade, t.section ?? 0)}</select></div>
+        <div class="field"><label>تاريخ التعيين</label><input id="editTeacherHire" type="date" value="${esc(t.hireDate)}" required></div>
+        <div class="field"><label>الراتب (ج.م)</label><input id="editTeacherSalary" type="number" min="0" value="${Number(t.salary || 0)}" required></div>
+        <div class="field full"><label>المادة (للمعلم النظري فقط)</label><input id="editTeacherSubject" value="${esc(t.subject || '')}" placeholder="مثلاً: الرياضيات"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn ghost" type="button" data-act="close-dialog">إلغاء</button>
+        <button class="btn primary" type="submit">حفظ التعديلات</button>
+      </div>
+    </form>`;
+  $('#editDialog').showModal();
+}
+
+function closeDialog(event){
+  const dlg = event.target.closest('dialog');
+  if(dlg) dlg.close();
+}
+
+/* ============================================================
+   الجزء 10: محرك الطباعة الرسمي بشعار مدارس الكمال
+   بيجهز مستند رسمي منسّق للطباعة (قائمة طلاب / مصروفات / معلمين / ملف طالب)
+   ثم يشغّل أمر الطباعة window.print()
+============================================================ */
+function buildPrintShell(title, subtitle, bodyHTML, summaryHTML = ''){
+  const nowStr = new Intl.DateTimeFormat('ar-EG', {dateStyle:'full', timeStyle:'short'}).format(new Date());
+  return `<div class="print-doc">
+    <header class="print-header">
+      <div class="print-brand">
+        <img src="logo.jpg" alt="شعار مدارس الكمال" onerror="this.onerror=null;this.src=LOGO_DATA_URI;">
+        <div>
+          <h1>مدارس الكمال ترند لينك الصناعية</h1>
+          <p>نظام الإدارة العامة وشؤون الطلاب والحسابات</p>
+        </div>
+      </div>
+      <div class="print-meta">
+        <div><b>تاريخ الطباعة:</b> ${esc(nowStr)}</div>
+        <div><b>السجل اليومي:</b> ${TODAY}</div>
+      </div>
+    </header>
+    <div class="print-title">
+      <h2>${esc(title)}</h2>
+      ${subtitle ? `<p>${esc(subtitle)}</p>` : ''}
+    </div>
+    ${summaryHTML ? `<div class="print-summary">${summaryHTML}</div>` : ''}
+    ${bodyHTML}
+    <footer class="print-footer">
+      <div>توقيع شؤون الطلاب<br>........................</div>
+      <div>توقيع الشؤون المالية<br>........................</div>
+      <div>اعتماد مدير المدرسة<br>........................</div>
+    </footer>
+  </div>`;
+}
+
+function triggerPrint(html){
+  $('#printArea').innerHTML = html;
+  window.print();
+}
+
+// 10.1 طباعة قائمة طلاب قسم معين
+function printSectionList(grade, index){
+  const sec = sectionObj(grade, Number(index));
+  const list = studentsOf(grade, Number(index));
+  const sum = computeFeeSummary(list, CURRENT_MONTH);
+  const rows = list.map((s, i) => {
+    const fee = getFeeRecord(s, CURRENT_MONTH);
+    return `<tr>
+      <td>${i + 1}</td>
+      <td>${esc(s.name)}</td>
+      <td>${esc(s.nid)}</td>
+      <td>${esc(statusOf(s, TODAY))}</td>
+      <td>${money(fee.paid)} / ${money(fee.expected)} (${esc(fee.status)})</td>
+      <td></td>
+    </tr>`;
+  }).join('');
+  const table = `<table class="print-table">
+    <thead><tr><th>م</th><th>اسم الطالب</th><th>الرقم القومي</th><th>حضور اليوم</th><th>مصروفات ${formatMonth(CURRENT_MONTH)}</th><th>ملاحظات</th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="6">لا يوجد طلاب</td></tr>'}</tbody>
+  </table>`;
+  const summary = `<span><b>الصف:</b> ${gradeName(grade)}</span><span><b>القسم:</b> ${esc(sec ? sec.name : '')}</span><span><b>عدد الطلاب:</b> ${list.length}</span><span><b>المحصّل للشهر:</b> ${money(sum.totalPaid)}</span>`;
+  triggerPrint(buildPrintShell(`قائمة طلاب قسم ${sec ? sec.name : ''}`, `${gradeName(grade)} • مدارس الكمال`, table, summary));
+}
+
+// 10.2 طباعة قائمة المصروفات الشهرية المفلترة
+function printFeesList(){
+  const ym = ui.feesFilterMonth || CURRENT_MONTH;
+  const list = getFilteredFeesStudents();
+  const sum = computeFeeSummary(list, ym);
+  const rows = list.map((s, i) => {
+    const sec = sectionObj(s.grade, s.section);
+    const r = getFeeRecord(s, ym);
+    return `<tr>
+      <td>${i + 1}</td>
+      <td>${esc(s.name)}</td>
+      <td>${esc(s.nid)}</td>
+      <td>${gradeName(s.grade)} - ${esc(sec ? sec.name : '')}</td>
+      <td>${money(r.expected)}</td>
+      <td>${money(r.paid)}</td>
+      <td>${money(r.remaining)}</td>
+      <td>${esc(r.status)}</td>
+    </tr>`;
+  }).join('');
+  const table = `<table class="print-table">
+    <thead><tr><th>م</th><th>اسم الطالب</th><th>الرقم القومي</th><th>الصف / القسم</th><th>المطلوب</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="8">لا توجد بيانات</td></tr>'}</tbody>
+  </table>`;
+  const summary = `<span><b>الشهر:</b> ${formatMonth(ym)}</span><span><b>العدد:</b> ${sum.count} طالب</span><span><b>المطلوب:</b> ${money(sum.totalExpected)}</span><span><b>المحصّل:</b> ${money(sum.totalPaid)}</span><span><b>المتبقي:</b> ${money(sum.totalRemaining)}</span>`;
+  triggerPrint(buildPrintShell(`كشف المصروفات الشهرية - ${formatMonth(ym)}`, 'تقرير إداري مالي مفصّل لطلاب المدرسة', table, summary));
+}
+
+// 10.3 طباعة قائمة المعلمين والمدربين
+function printTeachersList(){
+  const list = getFilteredTeachers();
+  const totalSalaries = list.reduce((acc, t) => acc + Number(t.salary || 0), 0);
+  const rows = list.map((t, i) => {
+    const sec = t.section === null || t.section === undefined ? null : sectionObj(t.grade, t.section);
+    return `<tr>
+      <td>${i + 1}</td>
+      <td>${esc(t.name)}</td>
+      <td>${esc(t.nid)}</td>
+      <td>${t.type === 'practical' ? 'عملي (مدرب)' : 'نظري'}</td>
+      <td>${gradeName(t.grade)}</td>
+      <td>${t.type === 'practical' ? esc(sec ? sec.name : '—') : esc(t.subject || 'عام')}</td>
+      <td>${esc(t.hireDate)}</td>
+      <td>${money(t.salary)}</td>
+    </tr>`;
+  }).join('');
+  const table = `<table class="print-table">
+    <thead><tr><th>م</th><th>الاسم</th><th>الرقم القومي</th><th>النوع</th><th>الصف</th><th>القسم / المادة</th><th>تاريخ التعيين</th><th>الراتب</th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="8">لا يوجد معلمون</td></tr>'}</tbody>
+  </table>`;
+  const summary = `<span><b>التصنيف:</b> ${ui.teacherType === 'practical' ? 'المعلمون العمليون (المدربون)' : 'المعلمون النظريون'}</span><span><b>العدد:</b> ${list.length}</span><span><b>إجمالي الرواتب:</b> ${money(totalSalaries)}</span>`;
+  triggerPrint(buildPrintShell('قائمة الكوادر التعليمية (المدربون والمعلمون)', 'مدارس الكمال ترند لينك الصناعية', table, summary));
+}
+
+// 10.4 طباعة ملف طالب كامل أو بيان مصروفات الطالب
+function printStudentReport(studentId, feesOnly = false){
+  const s = studentById(studentId);
+  if(!s) return;
+  const sec = sectionObj(s.grade, s.section);
+  const academic = getAcademicMonths();
+  const extra = Object.keys(state.fees[s.id] || {});
+  const months = Array.from(new Set([...academic, ...extra])).sort();
+  let expTotal = 0, paidTotal = 0;
+
+  const feeRows = months.map(ym => {
+    const r = getFeeRecord(s, ym);
+    expTotal += r.expected;
+    paidTotal += r.paid;
+    return `<tr><td>${formatMonth(ym)}</td><td>${money(r.expected)}</td><td>${money(r.paid)}</td><td>${money(r.remaining)}</td><td>${esc(r.status)}</td><td>${esc(r.date || '—')} ${esc(r.note)}</td></tr>`;
+  }).join('');
+
+  const feeTable = `<h3 style="margin:10px 0 6px">بيان المصروفات الشهرية</h3>
+    <table class="print-table">
+      <thead><tr><th>الشهر</th><th>المطلوب</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th>التاريخ والملاحظات</th></tr></thead>
+      <tbody>${feeRows}</tbody>
+    </table>`;
+
+  const infoGrid = `<div class="print-student-grid">
+    <div class="print-box"><b>اسم الطالب:</b> ${esc(s.name)}</div>
+    <div class="print-box"><b>الرقم القومي:</b> ${esc(s.nid)}</div>
+    <div class="print-box"><b>الصف والقسم:</b> ${gradeName(s.grade)} - قسم ${esc(sec ? sec.name : '')}</div>
+    <div class="print-box"><b>المصروف الشهري المقرر:</b> ${money(getStudentMonthlyExpected(s))}</div>
+  </div>`;
+
+  if(feesOnly){
+    const summary = `<span><b>إجمالي المقرر:</b> ${money(expTotal)}</span><span><b>إجمالي المدفوع:</b> ${money(paidTotal)}</span><span><b>المتبقي:</b> ${money(Math.max(0, expTotal - paidTotal))}</span>`;
+    triggerPrint(buildPrintShell(`بيان مصروفات الطالب: ${s.name}`, `${gradeName(s.grade)} • قسم ${sec ? sec.name : ''}`, infoGrid + feeTable, summary));
+    return;
+  }
+
+  const notes = state.behavior[s.id] || [];
+  const prac = state.practical[s.id] || {};
+  const theo = state.theory[s.id] || {};
+  const extraSections = `
+    <div class="print-student-grid">
+      <div class="print-box"><b>حالة حضور اليوم (${TODAY}):</b> ${esc(statusOf(s, TODAY))}</div>
+      <div class="print-box"><b>الدرجات العملية:</b> أسبوعي (${prac.weekly ?? '—'}) • شهري (${prac.monthly ?? '—'})</div>
+    </div>
+    <h3 style="margin:10px 0 6px">الدرجات النظرية</h3>
+    <table class="print-table">
+      <thead><tr>${SUBJECTS.map(sub => `<th>${sub}</th>`).join('')}</tr></thead>
+      <tbody><tr>${SUBJECTS.map(sub => `<td>${theo[sub] ?? '—'}</td>`).join('')}</tr></tbody>
+    </table>
+    <h3 style="margin:10px 0 6px">ملاحظات السلوك (${notes.length})</h3>
+    <table class="print-table">
+      <thead><tr><th>التاريخ</th><th>المدرب / المعلم</th><th>الملاحظة</th></tr></thead>
+      <tbody>${notes.length ? notes.map(n => `<tr><td>${esc(n.date)}</td><td>${esc(n.teacher || 'الإدارة')}</td><td>${esc(n.text)}</td></tr>`).join('') : '<tr><td colspan="3">لا توجد ملاحظات مسجلة</td></tr>'}</tbody>
+    </table>`;
+
+  const summary = `<span><b>إجمالي المصروفات المدفوعة:</b> ${money(paidTotal)}</span><span><b>المتبقي:</b> ${money(Math.max(0, expTotal - paidTotal))}</span><span><b>عدد الملاحظات:</b> ${notes.length}</span>`;
+  triggerPrint(buildPrintShell(`ملف الطالب الشامل: ${s.name}`, `${gradeName(s.grade)} • قسم ${sec ? sec.name : ''}`, infoGrid + extraSections + feeTable, summary));
+}
+
+// 10.5 طباعة ملخص المدرسة العام من لوحة التحكم
+function printDashboardSummary(){
+  const rows = GRADES.map(g => {
+    const gStudents = state.students.filter(s => s.grade === g.id);
+    const gSecs = state.sections.filter(s => s.grade === g.id);
+    const sum = computeFeeSummary(gStudents, CURRENT_MONTH);
+    return `<tr>
+      <td>${g.name}</td>
+      <td>${gSecs.length}</td>
+      <td>${gStudents.length}</td>
+      <td>${sum.paidCount} / ${gStudents.length}</td>
+      <td>${money(sum.totalPaid)}</td>
+      <td>${money(sum.totalRemaining)}</td>
+    </tr>`;
+  }).join('');
+  const allSum = computeFeeSummary(state.students, CURRENT_MONTH);
+  const table = `<table class="print-table">
+    <thead><tr><th>الصف الدراسي</th><th>عدد الأقسام</th><th>عدد الطلاب</th><th>المسددون (${formatMonth(CURRENT_MONTH)})</th><th>المحصّل</th><th>المتبقي</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+  const summary = `<span><b>إجمالي الطلاب:</b> ${state.students.length}</span><span><b>إجمالي المعلمين:</b> ${state.teachers.length}</span><span><b>المحصّل للشهر:</b> ${money(allSum.totalPaid)}</span><span><b>المتبقي:</b> ${money(allSum.totalRemaining)}</span>`;
+  triggerPrint(buildPrintShell('ملخص الإحصائيات والمصروفات العام', 'مدارس الكمال ترند لينك الصناعية', table, summary));
+}
+
+/* ============================================================
+   الجزء 11: حذف العناصر وتنظيف البيانات المرتبطة بها
+============================================================ */
+function removeStudentCascade(id){
+  state.students = state.students.filter(s => s.id !== id);
+  delete state.attendance[id];
+  delete state.behavior[id];
+  delete state.practical[id];
+  delete state.theory[id];
+  delete state.fees[id];
+}
+
+/* ============================================================
+   الجزء 12: إدارة كل الأحداث (Event Delegation)
+============================================================ */
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-act],[data-nav]');
+  if(!btn) return;
+
+  if(btn.dataset.nav){
+    ui.view = btn.dataset.nav;
+    render();
+    return;
+  }
+
+  const act = btn.dataset.act;
+
+  if(act === 'close-dialog') return closeDialog(e);
+  if(act === 'open-add') return openAddDialog(btn.dataset.tab);
+
+  if(act === 'add-tab'){
+    ui.addTab = btn.dataset.tab;
+    document.querySelectorAll('#addDialog [data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+    ['section','student','teacher'].forEach(t => { $('#' + t + 'Form').hidden = (t !== ui.addTab); });
+    return;
+  }
+
+  if(act === 'nav'){ ui.view = btn.dataset.nav; render(); return; }
+  if(act === 'open-grade'){ ui.view = 'grades'; ui.grade = btn.dataset.grade; ui.section = null; render(); return; }
+
+  if(act === 'select-section'){
+    ui.view = 'grades';
+    ui.grade = btn.dataset.grade;
+    ui.section = Number(btn.dataset.index);
+    ui.search = '';
+    render();
+    return;
+  }
+
+  if(act === 'add-section-to') return openAddDialog('section', btn.dataset.grade);
+  if(act === 'add-student-to') return openAddDialog('student', btn.dataset.grade, btn.dataset.index);
+
+  if(act === 'edit-section') return openEditSectionDialog(btn.dataset.grade, btn.dataset.index);
+
+  if(act === 'delete-section'){
+    const grade = btn.dataset.grade;
+    const index = Number(btn.dataset.index);
+    const sec = sectionObj(grade, index);
+    const secStudents = studentsOf(grade, index);
+    if(!sec) return;
+    if(!confirm(`هل أنت متأكد من حذف قسم "${sec.name}" وجميع طلابه (${secStudents.length} طالب)؟`)) return;
+    secStudents.forEach(st => removeStudentCascade(st.id));
+    state.sections = state.sections.filter(s => !(s.grade === grade && s.index === index));
+    if(ui.grade === grade && ui.section === index) ui.section = null;
+    saveData(true, '🗑 تم حذف القسم وطلابه');
+    render();
+    return;
+  }
+
+  if(act === 'go-teachers'){
+    ui.view = 'teachers';
+    ui.teacherType = 'practical';
+    ui.teacherGrade = btn.dataset.grade || '';
+    render();
+    return;
+  }
+
+  if(act === 'teacher-type'){ ui.teacherType = btn.dataset.type; render(); return; }
+
+  // فتح ملف الطالب
+  if(act === 'open-student') return openStudent(btn.dataset.id, btn.dataset.tab);
+  if(act === 'edit-student') return openEditStudentDialog(btn.dataset.id);
+  if(act === 'edit-current-student') return openEditStudentDialog(ui.studentId);
+
+  if(act === 'delete-student' || act === 'delete-current-student'){
+    const id = act === 'delete-current-student' ? ui.studentId : btn.dataset.id;
+    const s = studentById(id);
+    if(!s) return;
+    if(!confirm(`هل أنت متأكد من حذف الطالب "${s.name}" وكل سجلاته ومصروفاته؟`)) return;
+    removeStudentCascade(id);
+    if($('#studentDialog').open) $('#studentDialog').close();
+    saveData(true, '🗑 تم حذف الطالب');
+    render();
+    return;
+  }
+
+  if(act === 'student-tab'){
+    ui.studentTab = btn.dataset.tab;
+    ui.editingNoteIndex = null;
+    ui.editingFeeMonth = null;
+    renderStudentTab();
+    return;
+  }
+
+  // الحضور والغياب
+  if(act === 'set-today'){ ui.chosenDate = TODAY; renderStudentTab(); return; }
+  if(act === 'cancel-attendance'){ renderStudentTab(); toast('تم إلغاء التغيير'); return; }
+
+  if(act === 'save-attendance'){
+    const s = studentById(ui.studentId);
+    const date = $('#attDate').value;
+    const status = $('#attStatus').value;
+    if(!date) return toast('اختر التاريخ أولاً');
+    state.attendance[s.id] = state.attendance[s.id] || {};
+    state.attendance[s.id][date] = status;
+    ui.chosenDate = date;
+    saveData(); renderStudentTab(); render();
+    return;
+  }
+
+  if(act === 'delete-attendance'){
+    const s = studentById(ui.studentId);
+    delete state.attendance[s.id][btn.dataset.date];
+    saveData(true, '🗑 تم حذف تعديل الحضور');
+    renderStudentTab(); render();
+    return;
+  }
+
+  if(act === 'clear-all-attendance'){
+    const s = studentById(ui.studentId);
+    if(!confirm('مسح كل تعديلات الحضور اليدوية لهذا الطالب؟')) return;
+    delete state.attendance[s.id];
+    saveData(true, '🗑 تم مسح كل تعديلات الحضور');
+    renderStudentTab(); render();
+    return;
+  }
+
+  // السلوك والملاحظات (إضافة / تعديل / إلغاء / مسح واحدة / مسح الكل)
+  if(act === 'save-behavior'){
+    const s = studentById(ui.studentId);
+    const text = $('#noteText').value.trim();
+    if(!text) return toast('اكتب الملاحظة أولاً');
+    state.behavior[s.id] = state.behavior[s.id] || [];
+    state.behavior[s.id].push({date:TODAY, teacher:$('#noteTeacher').value.trim(), text});
+    saveData(); renderStudentTab();
+    return;
+  }
+
+  if(act === 'clear-note-form'){
+    $('#noteText').value = '';
+    $('#noteTeacher').value = '';
+    toast('تم تفريغ الحقول');
+    return;
+  }
+
+  if(act === 'edit-note'){
+    ui.editingNoteIndex = Number(btn.dataset.i);
+    renderStudentTab();
+    return;
+  }
+
+  if(act === 'cancel-note-edit'){
+    ui.editingNoteIndex = null;
+    renderStudentTab();
+    toast('تم إلغاء تعديل الملاحظة');
+    return;
+  }
+
+  if(act === 'update-note'){
+    const s = studentById(ui.studentId);
+    const text = $('#noteText').value.trim();
+    if(!text) return toast('نص الملاحظة لا يمكن أن يكون فارغاً');
+    const arr = state.behavior[s.id] || [];
+    const target = arr[ui.editingNoteIndex];
+    if(target){
+      target.text = text;
+      target.teacher = $('#noteTeacher').value.trim();
+      target.editedAt = TODAY;
+    }
+    ui.editingNoteIndex = null;
+    saveData(true, '✅ تم تعديل الملاحظة');
+    renderStudentTab();
+    return;
+  }
+
+  if(act === 'delete-note'){
+    const s = studentById(ui.studentId);
+    if(!confirm('هل تريد مسح هذه الملاحظة نهائياً؟')) return;
+    state.behavior[s.id].splice(Number(btn.dataset.i), 1);
+    if(ui.editingNoteIndex === Number(btn.dataset.i)) ui.editingNoteIndex = null;
+    saveData(true, '🗑 تم مسح الملاحظة');
+    renderStudentTab();
+    return;
+  }
+
+  if(act === 'delete-all-notes'){
+    const s = studentById(ui.studentId);
+    if(!confirm('هل أنت متأكد من مسح جميع ملاحظات هذا الطالب؟')) return;
+    state.behavior[s.id] = [];
+    ui.editingNoteIndex = null;
+    saveData(true, '🗑 تم مسح كل الملاحظات');
+    renderStudentTab();
+    return;
+  }
+
+  // الدرجات العملية والنظرية
+  if(act === 'cancel-tab-changes'){
+    renderStudentTab();
+    toast('تم إلغاء التغييرات غير المحفوظة');
+    return;
+  }
+
+  if(act === 'save-practical'){
+    const s = studentById(ui.studentId);
+    const wRaw = $('#weeklyScore').value;
+    const mRaw = $('#monthlyScore').value;
+    const weekly = wRaw === '' ? null : Math.max(0, Math.min(100, Number(wRaw)));
+    const monthly = mRaw === '' ? null : Math.max(0, Math.min(100, Number(mRaw)));
+    state.practical[s.id] = { weekly, monthly };
+    saveData(); renderStudentTab();
+    return;
+  }
+
+  if(act === 'delete-practical'){
+    const s = studentById(ui.studentId);
+    if(!confirm('حذف الدرجات العملية المسجلة لهذا الطالب؟')) return;
+    delete state.practical[s.id];
+    saveData(true, '🗑 تم حذف الدرجات العملية');
+    renderStudentTab();
+    return;
+  }
+
+  if(act === 'save-theory'){
+    const s = studentById(ui.studentId);
+    const obj = {};
+    SUBJECTS.forEach((sub, i) => {
+      const val = $('#subj-' + i).value;
+      obj[sub] = val === '' ? null : Math.max(0, Math.min(100, Number(val)));
+    });
+    state.theory[s.id] = obj;
+    saveData(); renderStudentTab();
+    return;
+  }
+
+  if(act === 'delete-theory'){
+    const s = studentById(ui.studentId);
+    if(!confirm('حذف الدرجات النظرية المسجلة لهذا الطالب؟')) return;
+    delete state.theory[s.id];
+    saveData(true, '🗑 تم حذف الدرجات النظرية');
+    renderStudentTab();
+    return;
+  }
+
+  // المصروفات الشهرية (داخل ملف الطالب + صفحة المصروفات العامة)
+  if(act === 'save-global-fee'){
+    const val = Number($('#globalMonthlyFeeInput').value);
+    if(isNaN(val) || val < 0) return toast('اكتب مبلغاً صحيحاً');
+    state.settings.monthlyFee = val;
+    saveData(true, `✅ تم تحديث المصروفات الافتراضية إلى ${money(val)}`);
+    render();
+    return;
+  }
+
+  if(act === 'reset-global-fee-input'){
+    $('#globalMonthlyFeeInput').value = state.settings.monthlyFee;
+    toast('تم إلغاء التعديل');
+    return;
+  }
+
+  if(act === 'save-student-fee'){
+    const s = studentById(ui.studentId);
+    const ym = $('#feeMonthInput').value;
+    if(!ym) return toast('اختر الشهر أولاً');
+    const expected = Math.max(0, Number($('#feeExpectedInput').value || 0));
+    const paid = Math.max(0, Number($('#feePaidInput').value || 0));
+    const date = $('#feeDateInput').value || TODAY;
+    const note = $('#feeNoteInput').value.trim();
+    state.fees[s.id] = state.fees[s.id] || {};
+    state.fees[s.id][ym] = { expected, paid, date, note };
+    ui.feeMonth = ym;
+    ui.editingFeeMonth = null;
+    saveData(true, '✅ تم حفظ بيانات المصروفات');
+    openStudent(s.id, 'fees');
+    render();
+    return;
+  }
+
+  if(act === 'edit-student-fee'){
+    ui.editingFeeMonth = btn.dataset.ym;
+    ui.feeMonth = btn.dataset.ym;
+    renderStudentTab();
+    return;
+  }
+
+  if(act === 'cancel-fee-edit'){
+    ui.editingFeeMonth = null;
+    renderStudentTab();
+    toast('تم إلغاء تعديل المصروفات');
+    return;
+  }
+
+  if(act === 'quick-pay-fee'){
+    const s = studentById(btn.dataset.id);
+    const ym = btn.dataset.ym;
+    if(!s || !ym) return;
+    const rec = getFeeRecord(s, ym);
+    state.fees[s.id] = state.fees[s.id] || {};
+    state.fees[s.id][ym] = { expected: rec.expected, paid: rec.expected, date: TODAY, note: rec.note || 'سداد كامل' };
+    saveData(true, `✅ تم تسديد مصروفات ${formatMonth(ym)}`);
+    if($('#studentDialog').open && ui.studentId === s.id) openStudent(s.id, 'fees');
+    render();
+    return;
+  }
+
+  if(act === 'cancel-fee-payment'){
+    const s = studentById(btn.dataset.id);
+    const ym = btn.dataset.ym;
+    if(!s || !ym) return;
+    if(!confirm(`هل تريد إلغاء سداد شهر ${formatMonth(ym)} للطالب "${s.name}"؟`)) return;
+    const rec = getFeeRecord(s, ym);
+    state.fees[s.id] = state.fees[s.id] || {};
+    state.fees[s.id][ym] = { expected: rec.expected, paid: 0, date: '', note: 'تم إلغاء السداد' };
+    saveData(true, '↺ تم إلغاء الدفع');
+    if($('#studentDialog').open && ui.studentId === s.id) openStudent(s.id, 'fees');
+    render();
+    return;
+  }
+
+  if(act === 'delete-fee-record'){
+    const s = studentById(btn.dataset.id);
+    const ym = btn.dataset.ym;
+    if(!s || !ym) return;
+    if(!confirm(`حذف سجل مصروفات شهر ${formatMonth(ym)} وإرجاعه للحالة الافتراضية؟`)) return;
+    if(state.fees[s.id]) delete state.fees[s.id][ym];
+    if(ui.editingFeeMonth === ym) ui.editingFeeMonth = null;
+    saveData(true, '🗑 تم حذف سجل الشهر');
+    if($('#studentDialog').open && ui.studentId === s.id) openStudent(s.id, 'fees');
+    render();
+    return;
+  }
+
+  if(act === 'clear-fees-filters'){
+    ui.feesFilterMonth = CURRENT_MONTH;
+    ui.feesFilterGrade = '';
+    ui.feesFilterSection = '';
+    ui.feesFilterStatus = '';
+    ui.feesSearch = '';
+    render();
+    toast('تم إلغاء الفلاتر');
+    return;
+  }
+
+  // المعلمون (تعديل وحذف)
+  if(act === 'edit-teacher') return openEditTeacherDialog(btn.dataset.id);
+
+  if(act === 'delete-teacher'){
+    const t = teacherById(btn.dataset.id);
+    if(!confirm(`متأكد من حذف المعلم "${t ? t.name : ''}"؟`)) return;
+    state.teachers = state.teachers.filter(x => x.id !== btn.dataset.id);
+    saveData(true, '🗑 تم حذف المعلم');
+    render();
+    return;
+  }
+
+  // أوامر الطباعة
+  if(act === 'print-section') return printSectionList(btn.dataset.grade, btn.dataset.index);
+  if(act === 'print-fees') return printFeesList();
+  if(act === 'print-teachers') return printTeachersList();
+  if(act === 'print-student') return printStudentReport(ui.studentId, false);
+  if(act === 'print-student-fees') return printStudentReport(ui.studentId, true);
+  if(act === 'print-dashboard') return printDashboardSummary();
+
+  // النسخ الاحتياطي وإعادة الضبط
+  if(act === 'export-json'){
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `alkamal-school-backup-${TODAY}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('✅ تم تصدير النسخة الاحتياطية');
+    return;
+  }
+
+  if(act === 'reset-all-data'){
+    if(!confirm('تحذير: سيتم مسح كل التعديلات وإرجاع البيانات التجريبية الافتراضية. هل أنت متأكد؟')) return;
+    localStorage.removeItem(STORE_KEY);
+    localStorage.removeItem(LEGACY_KEY);
+    state = seedData();
+    ui.section = null;
+    saveData(true, '↺ تم استعادة البيانات الافتراضية');
+    render();
+    return;
+  }
+});
+
+// أحداث الإدخال المباشر (بحث + تغيير تاريخ + تغيير شهر)
+document.addEventListener('input', e => {
+  if(e.target.id === 'studentSearch'){
+    ui.search = e.target.value;
+    const rows = $('#studentRows');
+    if(rows) rows.innerHTML = rowsHTML(filteredStudents());
+  }
+  if(e.target.id === 'globalSearchInput'){
+    ui.globalSearch = e.target.value;
+    const box = $('#globalSearchBox');
+    if(box) box.innerHTML = globalSearchResultsHTML();
+  }
+  if(e.target.id === 'attDate'){
+    ui.chosenDate = e.target.value;
+    renderStudentTab();
+  }
+  if(e.target.id === 'feesSearch'){
+    ui.feesSearch = e.target.value;
+    render();
+    const el = $('#feesSearch');
+    if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  }
+  if(e.target.id === 'teacherSearch'){
+    ui.teacherSearch = e.target.value;
+    render();
+    const el = $('#teacherSearch');
+    if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  }
+});
+
+// أحداث القوائم المنسدلة ورفع ملف النسخة الاحتياطية
+document.addEventListener('change', e => {
+  if(e.target.id === 'teacherGradeFilter'){ ui.teacherGrade = e.target.value; render(); }
+  if(e.target.id === 'feesFilterMonth'){ ui.feesFilterMonth = e.target.value || CURRENT_MONTH; render(); }
+  if(e.target.id === 'feesFilterGrade'){ ui.feesFilterGrade = e.target.value; ui.feesFilterSection = ''; render(); }
+  if(e.target.id === 'feesFilterSection'){ ui.feesFilterSection = e.target.value; render(); }
+  if(e.target.id === 'feesFilterStatus'){ ui.feesFilterStatus = e.target.value; render(); }
+  if(e.target.id === 'feeMonthInput' && $('#studentDialog').open){
+    ui.feeMonth = e.target.value || CURRENT_MONTH;
+    ui.editingFeeMonth = ui.feeMonth;
+    renderStudentTab();
+  }
+  if(e.target.id === 'importJsonInput' && e.target.files[0]){
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const parsed = ensureStateShape(JSON.parse(reader.result));
+        state = parsed;
+        saveData(true, '✅ تم استيراد النسخة الاحتياطية بنجاح');
+        render();
+      }catch(err){
+        toast('❌ الملف غير صالح للاستيراد');
+      }
+    };
+    reader.readAsText(e.target.files[0]);
+  }
+});
+
+/* ============================================================
+   الجزء 13: حفظ فورمات الإضافة والتعديل (Submit)
+============================================================ */
+document.addEventListener('submit', e => {
+  e.preventDefault();
+
+  // إضافة قسم
+  if(e.target.id === 'sectionForm'){
+    const grade = $('#newSectionGrade').value;
+    const name = $('#newSectionName').value.trim();
+    if(!name) return;
+    const idx = Math.max(-1, ...state.sections.filter(s => s.grade === grade).map(s => s.index)) + 1;
+    state.sections.push({id: grade + '-' + idx, grade, index: idx, name});
+    ui.grade = grade; ui.section = idx; ui.view = 'grades';
+    saveData(); $('#addDialog').close(); e.target.reset(); render();
+    return;
+  }
+
+  // إضافة طالب
+  if(e.target.id === 'studentForm'){
+    const [grade, index] = $('#newStudentSection').value.split('|');
+    const name = $('#newStudentName').value.trim();
+    const nid = $('#newStudentNid').value.trim();
+    const feeVal = $('#newStudentFee').value.trim();
+    if(!name || !nid) return;
+    state.students.push({
+      id: nextId('u', state.students),
+      grade,
+      section: Number(index),
+      name,
+      nid,
+      monthlyFee: feeVal === '' ? null : Number(feeVal)
+    });
+    ui.grade = grade; ui.section = Number(index); ui.view = 'grades';
+    saveData(); $('#addDialog').close(); e.target.reset(); render();
+    return;
+  }
+
+  // إضافة معلم / مدرب
+  if(e.target.id === 'teacherForm'){
+    const [grade, index] = $('#newTeacherSection').value.split('|');
+    const type = $('#newTeacherType').value;
+    state.teachers.push({
+      id: nextId('t', state.teachers),
+      type,
+      name: $('#newTeacherName').value.trim(),
+      nid: $('#newTeacherNid').value.trim(),
+      grade,
+      section: Number(index),
+      hireDate: $('#newTeacherHire').value,
+      salary: Number($('#newTeacherSalary').value),
+      subject: $('#newTeacherSubject').value.trim()
+    });
+    ui.teacherType = type; ui.teacherGrade = grade; ui.view = 'teachers';
+    saveData(); $('#addDialog').close(); e.target.reset(); render();
+    return;
+  }
+
+  // حفظ تعديل القسم
+  if(e.target.id === 'editSectionForm'){
+    const grade = e.target.dataset.grade;
+    const index = Number(e.target.dataset.index);
+    const sec = sectionObj(grade, index);
+    const newName = $('#editSectionName').value.trim();
+    if(sec && newName){
+      sec.name = newName;
+      saveData(true, '✅ تم تعديل اسم القسم');
+      $('#editDialog').close();
+      render();
+    }
+    return;
+  }
+
+  // حفظ تعديل الطالب
+  if(e.target.id === 'editStudentForm'){
+    const s = studentById(e.target.dataset.id);
+    if(!s) return;
+    const [grade, index] = $('#editStudentSection').value.split('|');
+    const feeRaw = $('#editStudentFee').value.trim();
+    s.name = $('#editStudentName').value.trim();
+    s.nid = $('#editStudentNid').value.trim();
+    s.grade = grade;
+    s.section = Number(index);
+    s.monthlyFee = feeRaw === '' ? null : Number(feeRaw);
+    saveData(true, '✅ تم تحديث بيانات الطالب');
+    $('#editDialog').close();
+    if($('#studentDialog').open && ui.studentId === s.id) openStudent(s.id, ui.studentTab);
+    render();
+    return;
+  }
+
+  // حفظ تعديل المعلم
+  if(e.target.id === 'editTeacherForm'){
+    const t = teacherById(e.target.dataset.id);
+    if(!t) return;
+    const [grade, index] = $('#editTeacherSection').value.split('|');
+    t.type = $('#editTeacherType').value;
+    t.name = $('#editTeacherName').value.trim();
+    t.nid = $('#editTeacherNid').value.trim();
+    t.grade = grade;
+    t.section = Number(index);
+    t.hireDate = $('#editTeacherHire').value;
+    t.salary = Number($('#editTeacherSalary').value);
+    t.subject = $('#editTeacherSubject').value.trim();
+    saveData(true, '✅ تم تحديث بيانات المعلم');
+    $('#editDialog').close();
+    render();
+    return;
+  }
+});
+
+/* ============================================================
+   الجزء 14: تشغيل النظام عند فتح الصفحة
+============================================================ */
+$('#todayText').textContent = new Intl.DateTimeFormat('ar-EG', {weekday:'long', year:'numeric', month:'long', day:'numeric'}).format(new Date());
+render();
+</script>
 </body>
 </html>
